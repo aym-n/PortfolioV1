@@ -1,82 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PX4FFYEB8E"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-PX4FFYEB8E');
-    </script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Seekr is a multithreaded search engine in Rust, with indexing, stemming, and TF-IDF ranking.">
-    <title>Seekr | Ayman Makroo</title>
-    <script>
-      (function () {
-        try {
-          if (sessionStorage.getItem("page-wipe") === "1") {
-            document.documentElement.classList.add("wipe-in");
-          }
-        } catch (e) {}
-      })();
-    </script>
-    <link rel="stylesheet" href="../styles.css?v=touch2">
-    <link rel="icon" type="image/png" href="../favicon.png">
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex,follow">
+  <meta http-equiv="refresh" content="0; url=/projects/seekr/">
+  <link rel="canonical" href="https://cv.aymn.me/projects/seekr/">
+  <title>Seekr | Ayman Makroo</title>
+  <script>location.replace("/projects/seekr/" + location.search + location.hash);</script>
 </head>
-<body class="project-page" data-project="seekr">
-  <div class="util-bar" role="toolbar" aria-label="utilities">
-    <a class="util-resume interactable" data-type="link" href="../Ayman-Makroo-Resume.pdf" download="Ayman-Makroo-Resume.pdf" aria-label="Download my resume">
-      <i class="fa fa-download" aria-hidden="true"></i>
-      <span>resume</span>
-    </a>
-    <a class="util-icon interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><i class="fa fa-linkedin" aria-hidden="true"></i></a>
-    <a class="util-icon interactable" data-type="link" href="https://github.com/aym-n" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><i class="fa fa-github" aria-hidden="true"></i></a>
-    <a class="util-icon interactable" data-type="link" href="https://aymn.me/" aria-label="Blog" target="_blank" rel="noopener noreferrer"><i class="fa fa-rss" aria-hidden="true"></i></a>
-    <a class="util-icon interactable" data-type="email" href="mailto:ajm8982@gmail.com" aria-label="Email"><i class="fa fa-envelope" aria-hidden="true"></i></a>
-  </div>
-  <div id="cursor"></div>
-  <div id="trailer" class="d-flex align-items-center justify-content-center">
-    <i id="trailer-icon"></i>
-  </div>
-  <main class="project-shell">
-    <a class="project-back interactable" data-type="link" href="../index.html#projects"><span class="project-back-arrow" aria-hidden="true">←</span> back to work</a>
-    <p class="project-kicker">rust · search</p>
-    <h1>Seekr<span class="dot">.</span></h1>
-    <p class="project-lead">a multithreaded search engine. it indexes a folder, ranks matches with TF-IDF, and serves a small web search page.</p>
-    <h2>what it does<span class="dot">.</span></h2>
-    <p>Seekr reads a directory of documents, pulls the text out, and builds an index of the words in each file. A search then scores those files by how well they match the query, instead of scanning everything again.</p>
-    <h2>how it works<span class="dot">.</span></h2>
-    <ul>
-      <li>HTML is reduced to text, then split into tokens and stemmed so related words land together.</li>
-      <li>Each document gets a term-frequency map, plus counts used later for ranking.</li>
-      <li>The index is saved as JSON, so a later search does not have to rebuild it from scratch.</li>
-      <li>TF-IDF scores favour words that are common in one document and rarer across the rest.</li>
-      <li>Indexing can run on a background thread while the web server stays up on 127.0.0.1:8000.</li>
-    </ul>
-    <div class="project-links">
-      <a class="interactable" data-type="link" href="https://github.com/aym-n/seekr" target="_blank" rel="noopener noreferrer">source on github ↗</a>
-      <a class="interactable" data-type="link" href="https://aymn.me/posts/seekr/" target="_blank" rel="noopener noreferrer">read the write-up ↗</a>
-    </div>
-  </main>
-  <footer class="site-footer">
-    <div class="site-footer-inner container">
-      <div>
-        <p class="site-footer-name">ayman makroo<span class="dot">.</span></p>
-        <p class="site-footer-line font-mark">from kashmir, building in bangalore</p>
-      </div>
-      <nav class="site-footer-links" aria-label="footer">
-        <a class="interactable" data-type="link" href="../index.html#projects">work</a>
-        <a class="interactable" data-type="link" href="../index.html#writing">writing</a>
-        <a class="interactable" data-type="link" href="https://aymn.me/" target="_blank" rel="noopener noreferrer">blog</a>
-        <a class="interactable" data-type="link" href="https://github.com/aym-n" target="_blank" rel="noopener noreferrer">github</a>
-        <a class="interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" target="_blank" rel="noopener noreferrer">linkedin</a>
-      </nav>
-      <p class="site-footer-meta font-mark">aymn.me · 2026</p>
-    </div>
-  </footer>
-  <script src="https://kit.fontawesome.com/60307be850.js" crossorigin="anonymous"></script>
-  <script src="../main.js?v=ext1"></script>
+<body>
+  <p><a href="/projects/seekr/">Seekr</a></p>
 </body>
 </html>

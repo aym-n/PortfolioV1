@@ -157,6 +157,14 @@ h1#name{
 #know-more{
     display: inline-block;
     width: fit-content;
+    font-size: calc(1.275rem + .3vw);
+    line-height: 1.2;
+    margin: 0 0 0.5rem;
+    color: var(--secondary) !important;
+}
+#know-more:hover,
+#know-more:focus-visible{
+    color: var(--primary) !important;
 }
 #increff a,
 #kashmir a{
@@ -208,11 +216,13 @@ h1#name{
 }
 .display-2,
 .display-4,
+.exp-title,
 h1.accent,
 h2.accent{
     letter-spacing: -0.012em;
     word-spacing: 0.22em;
 }
+.exp-title,
 h1.accent,
 h2.accent,
 h1#name,
@@ -849,7 +859,10 @@ html.cursor-on-light #trailer-icon{
     font-size: 1.05rem;
     overflow-wrap: break-word;
 }
-.exp-title{ color: var(--ink) !important; }
+.exp-title{
+    color: var(--ink) !important;
+    margin: 0;
+}
 .contact-intro p{
     font-family: "Mark Pro", sans-serif;
     color: #f6efe8;

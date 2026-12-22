@@ -16,6 +16,18 @@ if (arrivingFromWipe && LoaderText) {
 
 history.scrollRestoration = 'manual';
 
+if (/\/index\.html$/i.test(location.pathname)) {
+  history.replaceState(null, "", location.pathname.replace(/index\.html$/i, "") + location.search + location.hash);
+}
+
+const prettyProject = location.pathname.match(/^\/projects\/(seekr|arc|raydiance)(?:\.html|\/index\.html)?\/?$/i);
+if (prettyProject) {
+  const cleanPath = `/projects/${prettyProject[1].toLowerCase()}/`;
+  if (location.pathname !== cleanPath) {
+    history.replaceState(null, "", cleanPath + location.search + location.hash);
+  }
+}
+
 const intervalPrev = LoaderText ? setInterval(()=>{
 
         LoaderText.innerText = LoaderText.innerText.split("").map(letter => letters[Math.floor(Math.random()*26)]).join("");
@@ -312,14 +324,6 @@ if (ideas) {
     })
   });
 }
-
-const knowMore = document.getElementById("know-more");
-if (knowMore) {
-  knowMore.addEventListener("click", ()=>{
-    window.open("Ayman-Makroo-Resume.pdf", "_blank", "noopener");
-  });
-}
-
 
 const getTrailerClass = type => {
   switch(type) {
