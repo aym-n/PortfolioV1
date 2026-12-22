@@ -6,10 +6,12 @@ html, body {
 @font-face{
     font-family: 'Basique Pro';
     src: url('Fonts/Basique.woff'), url('Fonts/Basique.woff') format('woff');
+    font-display: swap;
 }
 @font-face{
     font-family: 'Mark Pro';
     src: url('Fonts/MarkPro-Book.woff'), url('Fonts/MarkPro-Book.woff') format('woff');
+    font-display: swap;
 }
 html{
     scroll-behavior: smooth;
