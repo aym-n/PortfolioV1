@@ -633,6 +633,8 @@ html.cursor-on-light #trailer-icon{
 
 #me{
     width: 100%;
+    height: auto;
+    align-self: flex-start;
     aspect-ratio: 1;
     border-radius: 50%;
     box-shadow: 14px 14px var(--primary);

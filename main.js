@@ -91,7 +91,7 @@ function followIntroEdge(loader) {
   requestAnimationFrame(tick);
 }
 
-window.addEventListener("load", function(){
+document.addEventListener("DOMContentLoaded", function(){
     if (!LoaderText) return;
     let iteration = 0;
     clearInterval(intervalPrev);
