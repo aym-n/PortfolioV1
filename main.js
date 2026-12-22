@@ -1,14 +1,26 @@
 const letters = "abcdefghijklmnopqrstuvwxyz";
 const  dataText = "aymn.me"
 var LoaderText = document.querySelector("#loader-text");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let arrivingFromWipe = false;
+try {
+  arrivingFromWipe = sessionStorage.getItem("page-wipe") === "1";
+  if (arrivingFromWipe) sessionStorage.removeItem("page-wipe");
+} catch (e) {}
+
+if (arrivingFromWipe && LoaderText) {
+  const loader = document.querySelector(".loader");
+  if (loader) loader.style.display = "none";
+  LoaderText = null;
+}
 
 history.scrollRestoration = 'manual';
 
-const intervalPrev = setInterval(()=>{
+const intervalPrev = LoaderText ? setInterval(()=>{
 
         LoaderText.innerText = LoaderText.innerText.split("").map(letter => letters[Math.floor(Math.random()*26)]).join("");
 
-    },70);
+    },70) : null;
 
     var pageTitle = document.title;
     var attentionMessage = ':(';
@@ -36,7 +48,39 @@ const intervalPrev = setInterval(()=>{
     }
 
     
+function wipeBottomInset(loader) {
+  const clip = getComputedStyle(loader).clipPath;
+  if (!clip || clip === "none") return 0;
+  const inner = clip.slice(clip.indexOf("(") + 1, clip.lastIndexOf(")")).trim();
+  const parts = inner.split(/\s+/);
+  const bottom = parts.length >= 3 ? parts[2] : "0";
+  if (bottom.endsWith("%")) return parseFloat(bottom) || 0;
+  if (bottom.endsWith("px")) return ((parseFloat(bottom) || 0) / window.innerHeight) * 100;
+  return 0;
+}
+
+function followIntroEdge(loader) {
+  const edge = document.querySelector(".loader-edge");
+  if (!edge) return;
+  const tick = () => {
+    if (!loader || loader.style.display === "none") {
+      edge.style.opacity = "0";
+      return;
+    }
+    const inset = wipeBottomInset(loader);
+    const height = edge.offsetHeight || 8;
+    const lead = height * 0.16;
+    const y = ((100 - inset) / 100) * window.innerHeight - lead;
+    edge.style.transform = "translate3d(0, " + y + "px, 0)";
+    edge.style.opacity = inset >= 99.2 ? "0" : "1";
+    if (inset < 100) requestAnimationFrame(tick);
+    else edge.style.opacity = "0";
+  };
+  requestAnimationFrame(tick);
+}
+
 window.addEventListener("load", function(){
+    if (!LoaderText) return;
     let iteration = 0;
     clearInterval(intervalPrev);
     const intervalNew = setInterval(()=>{
@@ -51,66 +95,229 @@ window.addEventListener("load", function(){
         iteration += 1/3;
         
     },70);
-    document.querySelector(".loader").setAttribute('transition-style',"out:wipe:cinematic");
+    const loader = document.querySelector(".loader");
     setTimeout(() => {
-        document.querySelector(".loader").style.display = 'none';
-        
-    }, 2500); 
+        clearInterval(intervalNew);
+        LoaderText.innerText = "aymn.me";
+        if (reduceMotion) {
+            loader.style.display = "none";
+            return;
+        }
+        loader.setAttribute("transition-style", "out:wipe:up");
+        followIntroEdge(loader);
+    }, 1680);
+    setTimeout(() => {
+        loader.style.display = "none";
+        const edge = document.querySelector(".loader-edge");
+        if (edge) edge.style.opacity = "0";
+    }, 2500);
 });
 
-document.querySelector("#kashmir").addEventListener("mouseenter",()=>{
-    document.querySelector(".hero-image").classList.toggle("kashmir");
-});
-document.querySelector("#kashmir").addEventListener("mouseleave",()=>{
-    document.querySelector(".hero-image").classList.toggle("kashmir");
-});
+const tickerMedia = window.matchMedia("(max-width: 1200px)");
 
-const cursor = document.getElementById("cursor");
+function fillTickers() {
+  const horizontal = tickerMedia.matches;
+  document.querySelectorAll(".vertical-text").forEach((col) => {
+    const track = col.querySelector("p");
+    const seed = track && track.querySelector(".ticker-copy");
+    if (!track || !seed) return;
+    const text = seed.getAttribute("data-text") || seed.textContent.trim();
+    const limit = horizontal ? col.clientWidth : col.clientHeight;
+    if (!limit) return;
 
-window.onpointermove = event => { 
-  const { clientX, clientY } = event;
+    const makeCopy = (hidden) => {
+      const span = document.createElement("span");
+      span.className = "ticker-copy";
+      span.setAttribute("data-text", text);
+      span.textContent = text;
+      if (hidden) span.setAttribute("aria-hidden", "true");
+      return span;
+    };
+    const makeSep = () => {
+      const sep = document.createElement("span");
+      sep.className = "ticker-sep";
+      sep.setAttribute("aria-hidden", "true");
+      sep.textContent = "\u00a0•\u00a0";
+      return sep;
+    };
+    const measure = () => {
+      const rect = track.getBoundingClientRect();
+      return horizontal ? Math.max(track.scrollWidth, rect.width) : Math.max(track.scrollHeight, rect.height);
+    };
 
-  cursor.animate({
-    left: `${clientX}px`,
-    top: `${clientY + window.scrollY}px`
-  }, { duration: 50, fill: "forwards" });
-
+    track.replaceChildren(makeCopy(false));
+    let guard = 0;
+    while (measure() < limit && guard < 16) {
+      track.appendChild(makeSep());
+      track.appendChild(makeCopy(true));
+      guard += 1;
+    }
+    track.appendChild(makeSep());
+    [...track.childNodes].forEach((node) => {
+      const clone = node.cloneNode(true);
+      if (clone.nodeType === 1) clone.setAttribute("aria-hidden", "true");
+      track.appendChild(clone);
+    });
+  });
+  placeMarqueeThree();
 }
 
-document.getElementById("tech").addEventListener("click", ()=>{
-  document.querySelector('#skills').scrollIntoView({ 
-    behavior: 'smooth' 
-  })
-});
-
-document.getElementById("ideas").addEventListener("click", ()=>{
-  document.querySelector('#projects').scrollIntoView({ 
-    behavior: 'smooth' 
-  })
-});
-
-document.getElementById("know-more").addEventListener("click", ()=>{
-  document.querySelector('#about').scrollIntoView({ 
-    behavior: 'smooth' 
-  })
-});
-
-
-const trailer = document.getElementById("trailer");
-
-const animateTrailer = (e, interacting) => {
-  const { clientX, clientY } = e;
-   const keyframes = {
-    left: `${clientX}px`,
-    top: `${clientY + window.scrollY}px`,
-    transform: `scale(${interacting ? 3 : 1})`
+function placeMarqueeThree() {
+  const group = document.querySelector("#accent-text-scroll");
+  const first = document.querySelector(".marquee-1");
+  const third = document.querySelector(".marquee-3");
+  const name = document.querySelector("#name");
+  const lead = document.querySelector("#main p.lead:not(#hero-hello)");
+  if (!group || !first || !third || !name) return;
+  if (window.innerWidth < 1201) {
+    group.style.removeProperty("--marquee-shift");
+    return;
   }
-  
-  trailer.animate(keyframes, { 
-    duration: 800, 
-    fill: "forwards" 
+  group.style.setProperty("--marquee-shift", "0px");
+  const inset = 88;
+  const minTextGap = 64;
+  const textRight = Math.max(name.getBoundingClientRect().right, lead ? lead.getBoundingClientRect().right : 0);
+  const roomRight = window.innerWidth - inset - third.getBoundingClientRect().right;
+  const roomLeft = first.getBoundingClientRect().left - textRight - minTextGap;
+  const shift = Math.max(0, Math.min(Math.round(roomRight), Math.round(roomLeft)));
+  group.style.setProperty("--marquee-shift", shift + "px");
+}
+
+fillTickers();
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(fillTickers).catch(() => {});
+}
+window.addEventListener("load", fillTickers);
+window.addEventListener("resize", fillTickers);
+if (tickerMedia.addEventListener) tickerMedia.addEventListener("change", fillTickers);
+else if (tickerMedia.addListener) tickerMedia.addListener(fillTickers);
+
+const heroHello = document.getElementById("hero-hello");
+const syncHeroHello = () => {
+  if (!heroHello) return;
+  const hour = new Date().getHours();
+  const late = hour < 5;
+  heroHello.textContent = late ? "hi there, still up? 👋🏻, i'm" : "hi there 👋🏻, i'm";
+};
+syncHeroHello();
+setInterval(syncHeroHello, 60 * 1000);
+
+const nameText = document.getElementById("name-text");
+if (nameText && !reduceMotion) {
+  const originalName = nameText.textContent;
+  const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let nameTimer = null;
+
+  const restoreName = () => {
+    clearInterval(nameTimer);
+    nameTimer = null;
+    nameText.textContent = originalName;
+  };
+
+  nameText.addEventListener("mouseenter", () => {
+    let iteration = 0;
+    clearInterval(nameTimer);
+    nameTimer = setInterval(() => {
+      nameText.textContent = originalName.split("").map((letter, index) => {
+        if (letter === " ") return " ";
+        if (index < iteration) return originalName[index];
+        const pool = letter === letter.toUpperCase() ? upper : letters;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }).join("");
+      if (iteration >= originalName.length) restoreName();
+      iteration += 1 / 2;
+    }, 42);
+  });
+
+  nameText.addEventListener("mouseleave", restoreName);
+}
+
+const kashmir = document.querySelector("#kashmir");
+if (kashmir) {
+  kashmir.addEventListener("mouseenter",()=>{
+      document.querySelector(".hero-image").classList.toggle("kashmir");
+  });
+  kashmir.addEventListener("mouseleave",()=>{
+      document.querySelector(".hero-image").classList.toggle("kashmir");
   });
 }
+
+const cursor = document.getElementById("cursor");
+const trailer = document.getElementById("trailer");
+let pointerX = window.innerWidth / 2;
+let pointerY = window.innerHeight / 2;
+let ringX = pointerX;
+let ringY = pointerY;
+let cursorReady = false;
+let lastPointerMove = 0;
+let idleStarted = 0;
+const idleDelay = 2800;
+const orbitRadius = 11;
+const orbitDuration = 2400;
+
+const placeCursor = (node, x, y) => {
+  node.style.left = `${x}px`;
+  node.style.top = `${y}px`;
+};
+
+const surfaceIsLight = (x, y) => {
+  const under = document.elementFromPoint(x, y);
+  return Boolean(under && under.closest(".light"));
+};
+
+const followRing = () => {
+  const now = performance.now();
+  const idle = !reduceMotion && cursorReady && trailer && !trailer.classList.contains("is-active") && !trailer.classList.contains("is-project") && now - lastPointerMove > idleDelay;
+  let targetX = pointerX;
+  let targetY = pointerY;
+  if (idle) {
+    if (!idleStarted) idleStarted = now;
+    const turn = ((now - idleStarted) / orbitDuration) * Math.PI * 2;
+    targetX = pointerX + Math.cos(turn) * orbitRadius;
+    targetY = pointerY + Math.sin(turn) * orbitRadius;
+    trailer.classList.add("is-idle");
+  } else {
+    idleStarted = 0;
+    if (trailer) trailer.classList.remove("is-idle");
+  }
+  const ease = reduceMotion ? 1 : idle ? 0.08 : 0.2;
+  ringX += (targetX - ringX) * ease;
+  ringY += (targetY - ringY) * ease;
+  if (trailer) placeCursor(trailer, ringX, ringY);
+  requestAnimationFrame(followRing);
+};
+
+if (cursor && trailer) {
+  placeCursor(cursor, pointerX, pointerY);
+  placeCursor(trailer, ringX, ringY);
+  requestAnimationFrame(followRing);
+}
+
+const tech = document.getElementById("tech");
+if (tech) {
+  tech.addEventListener("click", ()=>{
+    document.querySelector('#skills').scrollIntoView({ 
+      behavior: 'smooth' 
+    })
+  });
+}
+
+const ideas = document.getElementById("ideas");
+if (ideas) {
+  ideas.addEventListener("click", ()=>{
+    document.querySelector('#projects').scrollIntoView({ 
+      behavior: 'smooth' 
+    })
+  });
+}
+
+const knowMore = document.getElementById("know-more");
+if (knowMore) {
+  knowMore.addEventListener("click", ()=>{
+    window.open("Ayman-Makroo-Resume.pdf", "_blank", "noopener");
+  });
+}
+
 
 const getTrailerClass = type => {
   switch(type) {
@@ -119,30 +326,695 @@ const getTrailerClass = type => {
     case "link":
       return "fa-solid fa-external-link";
     case "projects":
+    case "seekr":
       return "fa-sharp fa-solid fa-magnifying-glass";
+    case "arc":
+      return "fa-solid fa-terminal";
+    case "raydiance":
+      return "fa-solid fa-sun";
     case "email":
       return "fa-sharp fa-solid fa-paper-plane";
     case "phone":
       return "fa-sharp fa-solid fa-phone";
     case "me":
       return "fa-solid fa-ghost";
+    case "mark":
+      return "fa-solid fa-asterisk";
+    case "wall":
+      return "fa-solid fa-face-smile";
   }
 }
 
-window.onmousemove = e => {
-  const interactable = e.target.closest(".interactable"),
-        interacting = interactable !== null;
-  
-  const icon = document.getElementById("trailer-icon");
-  
-  animateTrailer(e, interacting);
-  
-  trailer.dataset.type = interacting ? interactable.getAttribute("data-type") : "";
-  
-  if(interacting) {
-    icon.className = getTrailerClass(interactable.getAttribute("data-type"));
-    cursor.style.opacity = 0;
-  }else{
-    cursor.style.opacity = 1;
+const syncCursor = (event) => {
+  if (!cursor || !trailer) return;
+  pointerX = event.clientX;
+  pointerY = event.clientY;
+  lastPointerMove = performance.now();
+  idleStarted = 0;
+  if (!cursorReady) {
+    cursorReady = true;
+    ringX = pointerX;
+    ringY = pointerY;
+    document.body.classList.add("cursor-ready");
   }
+  placeCursor(cursor, pointerX, pointerY);
+  document.documentElement.classList.toggle("cursor-on-light", surfaceIsLight(pointerX, pointerY));
+  const interactable = event.target.closest(".interactable");
+  const interacting = interactable !== null;
+  const projectType = document.body.dataset.project || "";
+  const icon = document.getElementById("trailer-icon");
+  const cursorType = interacting ? interactable.getAttribute("data-type") || "" : projectType;
+  trailer.classList.toggle("is-active", interacting);
+  trailer.classList.toggle("is-project", Boolean(projectType) && !interacting);
+  trailer.dataset.type = cursorType;
+  cursor.classList.toggle("is-hidden", interacting || Boolean(projectType));
+  if (icon) {
+    icon.className = cursorType ? getTrailerClass(cursorType) || "" : "";
+  }
+};
+
+window.addEventListener("pointermove", syncCursor);
+window.addEventListener("pointerdown", () => cursor && cursor.classList.add("is-pressed"));
+window.addEventListener("pointerup", () => cursor && cursor.classList.remove("is-pressed"));
+document.addEventListener("mouseleave", () => {
+  document.body.classList.remove("cursor-ready");
+  cursorReady = false;
+});
+
+const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+}[char]));
+
+const loadLatestPosts = async () => {
+  const list = document.getElementById("writing-list");
+  if (!list) return;
+  try {
+    const response = await fetch("https://aymn.me/feed.xml", { cache: "no-store" });
+    if (!response.ok) return;
+    const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+    const entries = [...xml.querySelectorAll("entry")].slice(0, 3);
+    if (!entries.length) return;
+    list.innerHTML = entries.map((entry) => {
+      const title = entry.querySelector("title")?.textContent?.trim() || "untitled";
+      const href = entry.querySelector("link")?.getAttribute("href") || "https://aymn.me/";
+      const tags = [...entry.querySelectorAll("category")]
+        .map((category) => category.getAttribute("term"))
+        .filter(Boolean)
+        .slice(0, 2)
+        .join(" · ");
+      return `<li><a class="interactable" data-type="link" href="${escapeHtml(href)}"><span class="writing-title">${escapeHtml(title)} <span class="writing-arrow" aria-hidden="true">↗</span></span><small>${escapeHtml(tags)}</small></a></li>`;
+    }).join("");
+  } catch (error) {}
+};
+
+loadLatestPosts();
+
+const wipe = document.createElement("div");
+wipe.className = "page-wipe";
+wipe.setAttribute("aria-hidden", "true");
+document.body.appendChild(wipe);
+
+const pageEdge = document.createElement("div");
+pageEdge.className = "page-wipe-edge";
+pageEdge.setAttribute("aria-hidden", "true");
+document.body.appendChild(pageEdge);
+
+function clipInsetPercent(value) {
+  if (!value) return 0;
+  if (value.endsWith("%")) return parseFloat(value) || 0;
+  if (value.endsWith("px")) return ((parseFloat(value) || 0) / window.innerHeight) * 100;
+  return 0;
+}
+
+function wipeInsets(el) {
+  const clip = getComputedStyle(el).clipPath;
+  if (!clip || clip === "none") return { top: 0, bottom: 0 };
+  const parts = clip.slice(clip.indexOf("(") + 1, clip.lastIndexOf(")")).trim().split(/\s+/);
+  if (parts.length >= 3) return { top: clipInsetPercent(parts[0]), bottom: clipInsetPercent(parts[2]) };
+  const only = clipInsetPercent(parts[0]);
+  return { top: only, bottom: only };
+}
+
+function followPageEdge(mode) {
+  const tick = () => {
+    const insets = wipeInsets(wipe);
+    const edgeY = mode === "cover"
+      ? (insets.top / 100) * window.innerHeight
+      : ((100 - insets.bottom) / 100) * window.innerHeight;
+    const height = pageEdge.offsetHeight || 8;
+    const lead = height * 0.16;
+    pageEdge.style.transform = "translate3d(0, " + (edgeY - lead) + "px, 0)";
+    const done = mode === "cover" ? insets.top <= 0.4 : insets.bottom >= 99.2;
+    pageEdge.style.opacity = done ? "0" : "1";
+    if (!done) requestAnimationFrame(tick);
+  };
+  pageEdge.style.opacity = "1";
+  requestAnimationFrame(tick);
+}
+
+if (arrivingFromWipe && !reduceMotion) {
+  wipe.classList.add("is-entering");
+  document.documentElement.classList.remove("wipe-in");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      wipe.classList.add("is-done");
+      followPageEdge("reveal");
+      window.setTimeout(() => {
+        wipe.classList.remove("is-entering", "is-done");
+        pageEdge.style.opacity = "0";
+      }, 440);
+    });
+  });
+} else {
+  document.documentElement.classList.remove("wipe-in");
+}
+
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  wipe.classList.remove("is-leaving", "is-entering", "is-done");
+  pageEdge.style.opacity = "0";
+  document.documentElement.classList.remove("wipe-in");
+});
+
+const isLocalPage = (url) => url.origin === location.origin;
+const opensProject = (url) => url.pathname.includes("/projects/");
+const returnsHome = (url) => /\/(?:index\.html)?$/.test(url.pathname) && location.pathname.includes("/projects/");
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[href]");
+  if (!link || reduceMotion || event.defaultPrevented || (event.button && event.button !== 0)) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === "_blank") return;
+  const url = new URL(link.href, location.href);
+  const projectNav = isLocalPage(url) && (opensProject(url) || returnsHome(url));
+  if (!projectNav) return;
+  event.preventDefault();
+  try { sessionStorage.setItem("page-wipe", "1"); } catch (e) {}
+  wipe.classList.remove("is-entering", "is-done", "is-leaving");
+  void wipe.offsetWidth;
+  wipe.classList.add("is-leaving");
+  followPageEdge("cover");
+  window.setTimeout(() => {
+    location.href = url.href;
+  }, 440);
+});
+
+document.querySelectorAll(".dot").forEach((dot) => {
+  dot.addEventListener("click", () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    dot.classList.remove("is-bouncing");
+    void dot.offsetWidth;
+    dot.classList.add("is-bouncing");
+    if (getComputedStyle(dot).animationName === "none") {
+      dot.classList.remove("is-bouncing");
+    }
+  });
+  dot.addEventListener("animationend", () => {
+    dot.classList.remove("is-bouncing");
+  });
+});
+
+const wallPicker = document.getElementById("wall-picker");
+const wallBoard = document.getElementById("wall-board");
+const wallStatus = document.getElementById("wall-status");
+const wallLeave = document.getElementById("wall-leave");
+const wallOpen = document.getElementById("wall-open");
+const wallChosen = document.getElementById("wall-chosen");
+const wallOpenLabel = document.getElementById("wall-open-label");
+const wallSearch = document.getElementById("wall-search");
+const wallCats = document.getElementById("wall-cats");
+const wallGrid = document.getElementById("wall-grid");
+const wallCount = document.getElementById("wall-count");
+const wallPreview = document.getElementById("wall-preview");
+
+if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen && wallOpenLabel && wallSearch && wallCats && wallGrid && wallCount && wallPreview) {
+  const GROUPS = Array.isArray(window.EMOJI_GROUPS) ? window.EMOJI_GROUPS : [];
+  const nameByEmoji = new Map();
+  GROUPS.forEach((group) => {
+    group.items.forEach((item) => {
+      if (!nameByEmoji.has(item[0])) nameByEmoji.set(item[0], item[1]);
+    });
+  });
+  const MAX_TILES = 80;
+  const STORE_KEY = "aymnEmojiWall4d8c1a72";
+  const READ_URL = "https://textdb.online/" + STORE_KEY;
+  const WRITE_URL = "https://textdb.online/update";
+  const LOCAL_KEY = "emoji-wall";
+  const VISITOR_KEY = "emoji-wall-visitor";
+
+  let tiles = [];
+  let chosen = "";
+  let leaving = false;
+  let quietUntil = 0;
+  let visitorId = "";
+  let pickerOpen = false;
+  let groupId = GROUPS[0] ? GROUPS[0].id : "";
+  let query = "";
+
+  const setStatus = (text) => {
+    wallStatus.textContent = text;
+  };
+
+  const oneEmoji = (value) => {
+    const text = String(value || "");
+    if (!text || text.length > 32 || /[<>&"']/.test(text)) return null;
+    if (typeof Intl.Segmenter === "function") {
+      const parts = Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), (part) => part.segment);
+      if (parts.length !== 1) return null;
+    }
+    if (!/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(text)) return null;
+    return text;
+  };
+
+  const visitor = () => {
+    try {
+      const saved = localStorage.getItem(VISITOR_KEY);
+      if (saved) return saved;
+      const next = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random().toString(16).slice(2);
+      localStorage.setItem(VISITOR_KEY, next);
+      return next;
+    } catch (e) {
+      return String(Date.now());
+    }
+  };
+
+  visitorId = visitor();
+
+  const COUNTRY_CODES = {
+    afghanistan: "AF", albania: "AL", algeria: "DZ", andorra: "AD", angola: "AO",
+    argentina: "AR", armenia: "AM", australia: "AU", austria: "AT", azerbaijan: "AZ",
+    bahamas: "BS", bahrain: "BH", bangladesh: "BD", barbados: "BB", belarus: "BY",
+    belgium: "BE", belize: "BZ", benin: "BJ", bhutan: "BT", bolivia: "BO",
+    "bosnia and herzegovina": "BA", botswana: "BW", brazil: "BR", brunei: "BN",
+    bulgaria: "BG", "burkina faso": "BF", burundi: "BI", cambodia: "KH", cameroon: "CM",
+    canada: "CA", chile: "CL", china: "CN", colombia: "CO", "costa rica": "CR",
+    croatia: "HR", cuba: "CU", cyprus: "CY", czechia: "CZ", "czech republic": "CZ",
+    denmark: "DK", "dominican republic": "DO", ecuador: "EC", egypt: "EG",
+    "el salvador": "SV", estonia: "EE", ethiopia: "ET", fiji: "FJ", finland: "FI",
+    france: "FR", georgia: "GE", germany: "DE", ghana: "GH", greece: "GR",
+    guatemala: "GT", honduras: "HN", "hong kong": "HK", hungary: "HU", iceland: "IS",
+    india: "IN", indonesia: "ID", iran: "IR", iraq: "IQ", ireland: "IE", israel: "IL",
+    italy: "IT", jamaica: "JM", japan: "JP", jordan: "JO", kazakhstan: "KZ",
+    kenya: "KE", kuwait: "KW", kyrgyzstan: "KG", laos: "LA", latvia: "LV",
+    lebanon: "LB", libya: "LY", lithuania: "LT", luxembourg: "LU", madagascar: "MG",
+    malaysia: "MY", maldives: "MV", mali: "ML", malta: "MT", mexico: "MX",
+    moldova: "MD", monaco: "MC", mongolia: "MN", montenegro: "ME", morocco: "MA",
+    mozambique: "MZ", myanmar: "MM", namibia: "NA", nepal: "NP", netherlands: "NL",
+    "new zealand": "NZ", nicaragua: "NI", nigeria: "NG", "north macedonia": "MK",
+    norway: "NO", oman: "OM", pakistan: "PK", panama: "PA", paraguay: "PY",
+    peru: "PE", philippines: "PH", poland: "PL", portugal: "PT", qatar: "QA",
+    romania: "RO", russia: "RU", "russian federation": "RU", rwanda: "RW",
+    "saudi arabia": "SA", senegal: "SN", serbia: "RS", singapore: "SG",
+    slovakia: "SK", slovenia: "SI", "south africa": "ZA", "south korea": "KR",
+    "korea, republic of": "KR", spain: "ES", "sri lanka": "LK", sudan: "SD",
+    sweden: "SE", switzerland: "CH", syria: "SY", taiwan: "TW", tajikistan: "TJ",
+    tanzania: "TZ", thailand: "TH", tunisia: "TN", turkey: "TR", türkiye: "TR",
+    turkmenistan: "TM", uganda: "UG", ukraine: "UA", "united arab emirates": "AE",
+    "united kingdom": "GB", uk: "GB", "great britain": "GB",
+    "united states": "US", "united states of america": "US", usa: "US",
+    uruguay: "UY", uzbekistan: "UZ", venezuela: "VE", vietnam: "VN",
+    yemen: "YE", zambia: "ZM", zimbabwe: "ZW"
+  };
+
+  const cleanCode = (value) => {
+    const code = String(value || "").trim().toUpperCase();
+    return /^[A-Z]{2}$/.test(code) ? code : "";
+  };
+
+  const codeFromPlace = (place) => {
+    const country = String(place || "").split(",").pop().trim().toLowerCase();
+    return COUNTRY_CODES[country] || "";
+  };
+
+  const flagFromCode = (code) => {
+    const clean = cleanCode(code);
+    if (!clean) return "";
+    return String.fromCodePoint(...Array.from(clean, (char) => 127397 + char.charCodeAt(0)));
+  };
+
+  const cleanTile = (value) => {
+    if (!value || typeof value !== "object") return null;
+    const emoji = oneEmoji(value.emoji);
+    const id = String(value.id || "").slice(0, 80);
+    const at = Number(value.at);
+    const place = String(value.place || "somewhere").slice(0, 60).toLowerCase();
+    if (!emoji || !id || !Number.isFinite(at)) return null;
+    const cc = cleanCode(value.cc) || codeFromPlace(place);
+    return { id, emoji, at, place: place || "somewhere", cc };
+  };
+
+  const normalizeWall = (value) => {
+    if (!value || !Array.isArray(value.tiles)) return null;
+    const next = [];
+    const seen = new Set();
+    value.tiles.forEach((item) => {
+      const clean = cleanTile(item);
+      if (!clean || seen.has(clean.id)) return;
+      seen.add(clean.id);
+      next.push(clean);
+    });
+    return next.slice(-MAX_TILES);
+  };
+
+  const mine = () => tiles.find((tile) => tile.id === visitorId) || null;
+
+  const formatWhen = (at) => {
+    const date = new Date(at);
+    if (Number.isNaN(date.getTime())) return "";
+    const delta = Date.now() - at;
+    if (delta >= 0 && delta < 60000) return "just now";
+    if (delta >= 0 && delta < 3600000) return Math.floor(delta / 60000) + " min ago";
+    if (delta >= 0 && delta < 86400000) return Math.floor(delta / 3600000) + " hr ago";
+    return date.toLocaleString(undefined, {
+      day: "numeric",
+      month: "short",
+      hour: "numeric",
+      minute: "2-digit"
+    }).toLowerCase();
+  };
+
+  const paintCache = new Map();
+  const paintCanvas = document.createElement("canvas");
+  paintCanvas.width = 32;
+  paintCanvas.height = 32;
+  const paintCtx = paintCanvas.getContext("2d", { willReadFrequently: true });
+  let missingPaint = "";
+  const drawEmoji = (emoji) => {
+    paintCtx.clearRect(0, 0, 32, 32);
+    paintCtx.font = "24px \"Apple Color Emoji\", \"Segoe UI Emoji\", sans-serif";
+    paintCtx.fillText(emoji, 2, 26);
+    return paintCanvas.toDataURL();
+  };
+  const canPaint = (emoji) => {
+    if (!paintCtx) return true;
+    if (paintCache.has(emoji)) return paintCache.get(emoji);
+    if (!missingPaint) missingPaint = drawEmoji("\u{10FFFD}");
+    const ok = drawEmoji(emoji) !== missingPaint;
+    paintCache.set(emoji, ok);
+    return ok;
+  };
+  const emojiName = (emoji) => nameByEmoji.get(emoji) || "emoji";
+  const setPreview = (text) => {
+    wallPreview.textContent = text;
+  };
+
+  const visibleEmoji = () => {
+    const needle = query.trim().toLowerCase();
+    const source = [];
+    if (needle) {
+      GROUPS.forEach((group) => {
+        group.items.forEach((item) => {
+          if (item[1].toLowerCase().includes(needle) || item[0] === needle) source.push(item);
+        });
+      });
+    } else {
+      const group = GROUPS.find((item) => item.id === groupId) || GROUPS[0];
+      if (group) source.push(...group.items);
+    }
+    return source.filter((item) => canPaint(item[0]));
+  };
+
+  const renderCats = () => {
+    wallCats.innerHTML = "";
+    GROUPS.forEach((group) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "interactable";
+      button.dataset.type = "wall";
+      button.dataset.group = group.id;
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-label", group.label);
+      button.setAttribute("aria-selected", !query && group.id === groupId ? "true" : "false");
+      button.textContent = group.label;
+      wallCats.appendChild(button);
+    });
+  };
+
+  const renderGrid = () => {
+    const items = visibleEmoji();
+    wallGrid.innerHTML = "";
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "wall-empty font-mark";
+      empty.textContent = "no emoji matches.";
+      wallGrid.appendChild(empty);
+      return;
+    }
+    items.forEach((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "interactable";
+      button.dataset.type = "wall";
+      button.dataset.emoji = item[0];
+      button.setAttribute("role", "option");
+      button.setAttribute("aria-label", item[1]);
+      button.setAttribute("aria-selected", item[0] === chosen ? "true" : "false");
+      button.textContent = item[0];
+      wallGrid.appendChild(button);
+    });
+  };
+
+  const setPickerOpen = (open) => {
+    const locked = Boolean(mine()) || leaving;
+    pickerOpen = Boolean(open) && !locked;
+    wallPicker.hidden = !pickerOpen;
+    wallOpen.setAttribute("aria-expanded", pickerOpen ? "true" : "false");
+    if (pickerOpen) {
+      renderCats();
+      renderGrid();
+      setPreview(chosen ? emojiName(chosen) : "hover an emoji to see its name.");
+      wallSearch.focus();
+    }
+  };
+
+  const renderPicker = () => {
+    const owned = mine();
+    const locked = Boolean(owned) || leaving;
+    wallOpen.disabled = locked;
+    wallChosen.textContent = (owned && owned.emoji) || chosen || "＋";
+    wallOpenLabel.textContent = locked ? "yours is here" : chosen ? emojiName(chosen) : "pick an emoji";
+    wallLeave.hidden = locked;
+    wallLeave.disabled = locked || !oneEmoji(chosen);
+    wallCount.textContent = tiles.length === 1 ? "1 on the wall" : tiles.length + " on the wall";
+    if (locked) setPickerOpen(false);
+  };
+
+  const renderWall = () => {
+    if (!tiles.length) {
+      wallBoard.innerHTML = `<p class="wall-empty font-mark">nobody has left one yet.</p>`;
+    } else {
+      wallBoard.innerHTML = tiles.slice().reverse().map((tile) => {
+        const own = tile.id === visitorId ? " is-mine" : "";
+        const flag = flagFromCode(tile.cc || codeFromPlace(tile.place));
+        const when = formatWhen(tile.at);
+        const mineLabel = tile.id === visitorId ? "yours · " : "";
+        const label = `${mineLabel}${emojiName(tile.emoji)} · ${tile.place} · ${when}`;
+        return `<article class="wall-tile${own}" tabindex="0" aria-label="${escapeHtml(label)}">
+          <span class="wall-emoji" aria-hidden="true">${tile.emoji}</span>
+          <span class="wall-tip font-mark" aria-hidden="true">
+            <span class="wall-tip-place">${flag ? `<span class="wall-flag">${flag}</span>` : ""}${escapeHtml(tile.place)}</span>
+            <span class="wall-when">${escapeHtml(mineLabel + when)}</span>
+          </span>
+        </article>`;
+      }).join("");
+    }
+    renderPicker();
+  };
+
+  const readLocal = () => {
+    try {
+      return normalizeWall(JSON.parse(localStorage.getItem(LOCAL_KEY) || "null"));
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const writeLocal = () => {
+    try {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify({ v: 1, tiles }));
+    } catch (e) {}
+  };
+
+  const fetchRemote = async () => {
+    const response = await fetch(READ_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) throw new Error("read failed");
+    const text = (await response.text()).trim();
+    if (!text) return [];
+    try {
+      return normalizeWall(JSON.parse(text)) || [];
+    } catch (e) {
+      return [];
+    }
+  };
+
+  const writeRemote = async (next) => {
+    const body = new URLSearchParams({
+      key: STORE_KEY,
+      value: JSON.stringify({ v: 1, tiles: next })
+    });
+    const response = await fetch(WRITE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body
+    });
+    if (!response.ok) throw new Error("write failed");
+    const result = await response.json();
+    if (!result || result.status !== 1) throw new Error("write rejected");
+  };
+
+  const lookupPlace = async () => {
+    const fromParts = (city, country) => [city, country].filter(Boolean).join(", ").toLowerCase();
+    try {
+      const response = await fetch("https://get.geojs.io/v1/ip/geo.json");
+      if (response.ok) {
+        const data = await response.json();
+        const place = fromParts(data.city, data.country);
+        if (place) return { place, cc: cleanCode(data.country_code) || codeFromPlace(place) };
+      }
+    } catch (e) {}
+    try {
+      const response = await fetch("https://ipapi.co/json/");
+      if (response.ok) {
+        const data = await response.json();
+        const place = fromParts(data.city, data.country_name || data.country);
+        if (place) return { place, cc: cleanCode(data.country_code) || codeFromPlace(place) };
+      }
+    } catch (e) {}
+    return { place: "somewhere", cc: "" };
+  };
+
+  const loadWall = async () => {
+    const local = readLocal();
+    if (local) {
+      tiles = local;
+      renderWall();
+    } else {
+      renderWall();
+    }
+    try {
+      tiles = await fetchRemote();
+      renderWall();
+      writeLocal();
+      setStatus(mine() ? "" : "pick one, then leave it.");
+    } catch (e) {
+      setStatus(local ? "showing the last wall from this visit." : "pick one, then leave it.");
+    }
+  };
+
+  wallOpen.addEventListener("click", () => {
+    if (mine() || leaving) return;
+    setPickerOpen(!pickerOpen);
+  });
+
+  wallSearch.addEventListener("input", () => {
+    query = wallSearch.value;
+    renderCats();
+    renderGrid();
+  });
+
+  wallCats.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-group]");
+    if (!button) return;
+    groupId = button.dataset.group;
+    query = "";
+    wallSearch.value = "";
+    renderCats();
+    renderGrid();
+  });
+
+  const previewFromEvent = (event) => {
+    const button = event.target.closest("button[data-emoji]");
+    if (!button) return;
+    setPreview(button.getAttribute("aria-label") || emojiName(button.dataset.emoji));
+  };
+  wallGrid.addEventListener("mouseover", previewFromEvent);
+  wallGrid.addEventListener("focusin", previewFromEvent);
+  wallGrid.addEventListener("mouseleave", () => {
+    setPreview(chosen ? emojiName(chosen) : "hover an emoji to see its name.");
+  });
+
+  wallGrid.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-emoji]");
+    if (!button || mine() || leaving) return;
+    const next = oneEmoji(button.dataset.emoji);
+    if (!next) return;
+    chosen = next;
+    setPickerOpen(false);
+    renderPicker();
+    setStatus("leave it when you are ready.");
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && pickerOpen) setPickerOpen(false);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!pickerOpen) return;
+    if (event.target.closest(".wall-chooser") || event.target.closest("#wall-picker")) return;
+    setPickerOpen(false);
+  });
+
+  const placeTip = (tile) => {
+    const tip = tile && tile.querySelector(".wall-tip");
+    if (!tip) return;
+    tip.style.left = "50%";
+    tip.style.right = "auto";
+    tip.style.transform = "translateX(-50%)";
+    const edge = 8;
+    const box = tip.getBoundingClientRect();
+    if (box.left < edge) {
+      tip.style.left = "0";
+      tip.style.transform = "none";
+    } else if (box.right > window.innerWidth - edge) {
+      tip.style.left = "auto";
+      tip.style.right = "0";
+      tip.style.transform = "none";
+    }
+  };
+
+  wallBoard.addEventListener("mouseover", (event) => {
+    const tile = event.target.closest(".wall-tile");
+    if (tile) placeTip(tile);
+  });
+  wallBoard.addEventListener("focusin", (event) => {
+    const tile = event.target.closest(".wall-tile");
+    if (tile) placeTip(tile);
+  });
+  wallBoard.addEventListener("click", (event) => {
+    const tile = event.target.closest(".wall-tile");
+    wallBoard.querySelectorAll(".wall-tile.is-open").forEach((item) => {
+      if (item !== tile) item.classList.remove("is-open");
+    });
+    if (!tile) return;
+    tile.classList.toggle("is-open");
+    if (tile.classList.contains("is-open")) placeTip(tile);
+  });
+
+  wallLeave.addEventListener("click", async () => {
+    const emoji = oneEmoji(chosen);
+    if (leaving || mine() || !emoji) return;
+    leaving = true;
+    renderPicker();
+    setStatus("leaving it.");
+    const located = await lookupPlace();
+    const tile = { id: visitorId, emoji, at: Date.now(), place: located.place, cc: located.cc };
+    tiles = tiles.filter((item) => item.id !== visitorId).concat(tile).slice(-MAX_TILES);
+    renderWall();
+    writeLocal();
+    try {
+      const remote = await fetchRemote();
+      if (remote.some((item) => item.id === visitorId)) {
+        tiles = remote;
+      } else {
+        const merged = remote.concat(tile).slice(-MAX_TILES);
+        await writeRemote(merged);
+        const confirmed = await fetchRemote();
+        tiles = confirmed.some((item) => item.id === visitorId) ? confirmed : merged;
+      }
+      quietUntil = Date.now() + 5000;
+      renderWall();
+      writeLocal();
+      setStatus("");
+    } catch (e) {
+      setStatus("left here. the wall could not sync.");
+    } finally {
+      leaving = false;
+      renderPicker();
+    }
+  });
+
+  renderPicker();
+  loadWall();
+  window.setInterval(() => {
+    if (leaving || document.hidden || Date.now() < quietUntil) return;
+    fetchRemote().then((remote) => {
+      if (leaving || Date.now() < quietUntil) return;
+      tiles = remote;
+      renderWall();
+      writeLocal();
+    }).catch(() => {});
+  }, 8000);
 }

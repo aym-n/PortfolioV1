@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Raydiance is a C++ ray tracer with spheres, reflections, refractions, depth of field, and a movable camera.">
+    <title>Raydiance | Ayman Makroo</title>
+    <script>
+      (function () {
+        try {
+          if (sessionStorage.getItem("page-wipe") === "1") {
+            document.documentElement.classList.add("wipe-in");
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="../styles.css?v=wipe3">
+    <link rel="icon" type="image/png" href="../favicon.png">
+</head>
+<body class="project-page" data-project="raydiance">
+  <div class="util-bar" role="toolbar" aria-label="utilities">
+    <a class="util-resume interactable" data-type="link" href="../Ayman-Makroo-Resume.pdf" download="Ayman-Makroo-Resume.pdf" aria-label="Download my resume">
+      <i class="fa fa-download" aria-hidden="true"></i>
+      <span>resume</span>
+    </a>
+    <a class="util-icon interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" aria-label="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="link" href="https://github.com/aym-n" aria-label="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="link" href="https://aymn.me/" aria-label="Blog"><i class="fa fa-rss" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="email" href="mailto:ajm8982@gmail.com" aria-label="Email"><i class="fa fa-envelope" aria-hidden="true"></i></a>
+  </div>
+  <div id="cursor"></div>
+  <div id="trailer" class="d-flex align-items-center justify-content-center">
+    <i id="trailer-icon"></i>
+  </div>
+  <main class="project-shell">
+    <a class="project-back interactable" data-type="link" href="../index.html#projects"><span class="project-back-arrow" aria-hidden="true">←</span> back to work</a>
+    <p class="project-kicker">c++ · rendering</p>
+    <h1>Raydiance<span class="dot">.</span></h1>
+    <p class="project-lead">a ray tracer in C++, built from Ray Tracing in One Weekend. it renders spheres, reflections, refractions, and depth of field.</p>
+    <h2>what it does<span class="dot">.</span></h2>
+    <p>Raydiance traces rays through a scene and writes the image out as a PPM file. The camera can move, and materials decide whether a ray scatters, reflects, or bends.</p>
+    <h2>how it works<span class="dot">.</span></h2>
+    <ul>
+      <li>Diffuse, metal, and glass spheres make up the scenes.</li>
+      <li>Reflections and refractions come from how each material scatters a ray.</li>
+      <li>Depth of field comes from sampling rays across a lens, not a single point.</li>
+      <li>Rendering is multithreaded, and the build uses CMake with a C++17 compiler.</li>
+    </ul>
+    <div class="project-links">
+      <a class="interactable" data-type="link" href="https://github.com/aym-n/Raydiance">source on github ↗</a>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner container">
+      <div>
+        <p class="site-footer-name">ayman makroo<span class="dot">.</span></p>
+        <p class="site-footer-line font-mark">from kashmir, building in bangalore</p>
+      </div>
+      <nav class="site-footer-links" aria-label="footer">
+        <a class="interactable" data-type="link" href="../index.html#projects">work</a>
+        <a class="interactable" data-type="link" href="../index.html#writing">writing</a>
+        <a class="interactable" data-type="link" href="https://aymn.me/">blog</a>
+        <a class="interactable" data-type="link" href="https://github.com/aym-n">github</a>
+        <a class="interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/">linkedin</a>
+      </nav>
+      <p class="site-footer-meta font-mark">aymn.me · 2026</p>
+    </div>
+  </footer>
+  <script src="https://kit.fontawesome.com/60307be850.js" crossorigin="anonymous"></script>
+  <script src="../main.js?v=wipe3"></script>
+</body>
+</html>
