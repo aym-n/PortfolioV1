@@ -404,6 +404,27 @@ html.cursor-on-light #trailer{
 html.cursor-on-light #trailer-icon{
     color: var(--ink);
 }
+@media (hover: none), (pointer: coarse) {
+    body,
+    a,
+    .util-bar a,
+    .wall-open,
+    .wall-search,
+    .wall-cats button,
+    .wall-grid button,
+    #wall-leave,
+    #wall-leave:disabled {
+        cursor: auto;
+    }
+    #cursor,
+    #trailer,
+    body.cursor-ready #cursor,
+    body.cursor-ready #trailer,
+    body.cursor-ready #cursor.is-hidden {
+        display: none !important;
+        opacity: 0;
+    }
+}
 .light{
     background-color: var(--paper);
     color: #1a1614;
@@ -1155,18 +1176,6 @@ html.cursor-on-light #trailer-icon{
         line-height: 1.4;
     }
 }
-
-  @media (hover: none) {
-    #cursor{
-        display: none;
-    }
-    #trailer{
-        opacity: 0;
-    }
-    #trailer i{
-        display: none;
-    }
-  }
 
 #projects{
     margin-top: 0 !important;

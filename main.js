@@ -244,6 +244,8 @@ if (kashmir) {
 
 const cursor = document.getElementById("cursor");
 const trailer = document.getElementById("trailer");
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+const cursorEnabled = () => finePointer.matches;
 let pointerX = window.innerWidth / 2;
 let pointerY = window.innerHeight / 2;
 let ringX = pointerX;
@@ -287,7 +289,7 @@ const followRing = () => {
   requestAnimationFrame(followRing);
 };
 
-if (cursor && trailer) {
+if (cursor && trailer && cursorEnabled()) {
   placeCursor(cursor, pointerX, pointerY);
   placeCursor(trailer, ringX, ringY);
   requestAnimationFrame(followRing);
@@ -346,7 +348,8 @@ const getTrailerClass = type => {
 }
 
 const syncCursor = (event) => {
-  if (!cursor || !trailer) return;
+  if (!cursor || !trailer || !cursorEnabled()) return;
+  if (event.pointerType && event.pointerType !== "mouse") return;
   pointerX = event.clientX;
   pointerY = event.clientY;
   lastPointerMove = performance.now();
@@ -374,7 +377,10 @@ const syncCursor = (event) => {
 };
 
 window.addEventListener("pointermove", syncCursor);
-window.addEventListener("pointerdown", () => cursor && cursor.classList.add("is-pressed"));
+window.addEventListener("pointerdown", (event) => {
+  if (!cursorEnabled() || (event.pointerType && event.pointerType !== "mouse")) return;
+  if (cursor) cursor.classList.add("is-pressed");
+});
 window.addEventListener("pointerup", () => cursor && cursor.classList.remove("is-pressed"));
 document.addEventListener("mouseleave", () => {
   document.body.classList.remove("cursor-ready");
@@ -388,6 +394,26 @@ const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({
   '"': "&quot;",
   "'": "&#39;"
 }[char]));
+
+const markExternalLinks = (root = document) => {
+  root.querySelectorAll("a[href]").forEach((link) => {
+    let url;
+    try {
+      url = new URL(link.href, location.href);
+    } catch (error) {
+      return;
+    }
+
+    if (url.protocol !== "http:" && url.protocol !== "https:") return;
+    if (url.origin === location.origin) return;
+
+    link.target = "_blank";
+    const rel = new Set((link.getAttribute("rel") || "").split(/\s+/).filter(Boolean));
+    rel.add("noopener");
+    rel.add("noreferrer");
+    link.setAttribute("rel", [...rel].join(" "));
+  });
+};
 
 const loadLatestPosts = async () => {
   const list = document.getElementById("writing-list");
@@ -408,9 +434,11 @@ const loadLatestPosts = async () => {
         .join(" · ");
       return `<li><a class="interactable" data-type="link" href="${escapeHtml(href)}"><span class="writing-title">${escapeHtml(title)} <span class="writing-arrow" aria-hidden="true">↗</span></span><small>${escapeHtml(tags)}</small></a></li>`;
     }).join("");
+    markExternalLinks(list);
   } catch (error) {}
 };
 
+markExternalLinks();
 loadLatestPosts();
 
 const wipe = document.createElement("div");
@@ -718,18 +746,22 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   };
 
   const renderCats = () => {
-    wallCats.innerHTML = "";
-    GROUPS.forEach((group) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "interactable";
-      button.dataset.type = "wall";
-      button.dataset.group = group.id;
-      button.setAttribute("role", "tab");
-      button.setAttribute("aria-label", group.label);
-      button.setAttribute("aria-selected", !query && group.id === groupId ? "true" : "false");
-      button.textContent = group.label;
-      wallCats.appendChild(button);
+    if (wallCats.childElementCount !== GROUPS.length) {
+      wallCats.innerHTML = "";
+      GROUPS.forEach((group) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "interactable";
+        button.dataset.type = "wall";
+        button.dataset.group = group.id;
+        button.setAttribute("role", "tab");
+        button.setAttribute("aria-label", group.label);
+        button.textContent = group.label;
+        wallCats.appendChild(button);
+      });
+    }
+    wallCats.querySelectorAll("button[data-group]").forEach((button) => {
+      button.setAttribute("aria-selected", !query && button.dataset.group === groupId ? "true" : "false");
     });
   };
 
@@ -933,7 +965,10 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
 
   document.addEventListener("click", (event) => {
     if (!pickerOpen) return;
-    if (event.target.closest(".wall-chooser") || event.target.closest("#wall-picker")) return;
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    const inside = path.some((node) => node instanceof Element && (node.id === "wall-picker" || node.classList.contains("wall-chooser")));
+    if (inside) return;
+    if (event.target instanceof Element && (event.target.closest(".wall-chooser") || event.target.closest("#wall-picker"))) return;
     setPickerOpen(false);
   });
 
