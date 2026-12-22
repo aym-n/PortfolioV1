@@ -127,15 +127,26 @@ document.addEventListener("DOMContentLoaded", function(){
 
 const tickerMedia = window.matchMedia("(max-width: 1200px)");
 
+// Measure everything first and change the DOM afterwards, so the browser lays the page out once.
 function fillTickers() {
   const horizontal = tickerMedia.matches;
-  document.querySelectorAll(".vertical-text").forEach((col) => {
+  const tickers = [...document.querySelectorAll(".vertical-text")].map((col) => {
     const track = col.querySelector("p");
     const seed = track && track.querySelector(".ticker-copy");
-    if (!track || !seed) return;
-    const text = seed.getAttribute("data-text") || seed.textContent.trim();
-    const limit = horizontal ? col.clientWidth : col.clientHeight;
-    if (!limit) return;
+    if (!track || !seed) return null;
+    const rect = seed.getBoundingClientRect();
+    return {
+      track,
+      text: seed.getAttribute("data-text") || seed.textContent.trim(),
+      limit: horizontal ? col.clientWidth : col.clientHeight,
+      size: horizontal ? rect.width : rect.height,
+    };
+  });
+  const shift = measureMarqueeThree();
+
+  tickers.forEach((ticker) => {
+    if (!ticker || !ticker.limit || !ticker.size) return;
+    const { track, text, limit, size } = ticker;
 
     const makeCopy = (hidden) => {
       const span = document.createElement("span");
@@ -152,17 +163,12 @@ function fillTickers() {
       sep.textContent = "\u00a0•\u00a0";
       return sep;
     };
-    const measure = () => {
-      const rect = track.getBoundingClientRect();
-      return horizontal ? Math.max(track.scrollWidth, rect.width) : Math.max(track.scrollHeight, rect.height);
-    };
-
+    // Enough copies to cover the column; the separators only add length.
+    const copies = Math.min(17, Math.ceil(limit / size));
     track.replaceChildren(makeCopy(false));
-    let guard = 0;
-    while (measure() < limit && guard < 16) {
+    for (let i = 1; i < copies; i += 1) {
       track.appendChild(makeSep());
       track.appendChild(makeCopy(true));
-      guard += 1;
     }
     track.appendChild(makeSep());
     [...track.childNodes].forEach((node) => {
@@ -171,31 +177,33 @@ function fillTickers() {
       track.appendChild(clone);
     });
   });
-  placeMarqueeThree();
+  const group = document.querySelector("#accent-text-scroll");
+  if (!group || shift === undefined) return;
+  if (shift === null) group.style.removeProperty("--marquee-shift");
+  else group.style.setProperty("--marquee-shift", shift + "px");
 }
 
-function placeMarqueeThree() {
+// Returns the shift for the third marquee, null to clear it, or undefined when the page has no marquee.
+// The group is already moved by the current shift, so take it off the measured positions.
+function measureMarqueeThree() {
   const group = document.querySelector("#accent-text-scroll");
   const first = document.querySelector(".marquee-1");
   const third = document.querySelector(".marquee-3");
   const name = document.querySelector("#name");
   const lead = document.querySelector("#main p.lead:not(#hero-hello)");
-  if (!group || !first || !third || !name) return;
-  if (window.innerWidth < 1201) {
-    group.style.removeProperty("--marquee-shift");
-    return;
-  }
-  group.style.setProperty("--marquee-shift", "0px");
+  if (!group || !first || !third || !name) return undefined;
+  if (window.innerWidth < 1201) return null;
+  const current = parseFloat(group.style.getPropertyValue("--marquee-shift")) || 0;
   const inset = 88;
   const minTextGap = 64;
   const textRight = Math.max(name.getBoundingClientRect().right, lead ? lead.getBoundingClientRect().right : 0);
-  const roomRight = window.innerWidth - inset - third.getBoundingClientRect().right;
-  const roomLeft = first.getBoundingClientRect().left - textRight - minTextGap;
-  const shift = Math.max(0, Math.min(Math.round(roomRight), Math.round(roomLeft)));
-  group.style.setProperty("--marquee-shift", shift + "px");
+  const roomRight = window.innerWidth - inset - (third.getBoundingClientRect().right - current);
+  const roomLeft = (first.getBoundingClientRect().left - current) - textRight - minTextGap;
+  return Math.max(0, Math.min(Math.round(roomRight), Math.round(roomLeft)));
 }
 
-fillTickers();
+// Run the first fill after the first paint, when the layout is already done.
+requestAnimationFrame(() => setTimeout(fillTickers));
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(fillTickers).catch(() => {});
 }
