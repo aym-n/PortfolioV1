@@ -1,3 +1,4 @@
+// After editing this file, rebuild the minified copy the pages load: npx esbuild@0.25.0 main.js --minify --outfile=main.min.js
 const letters = "abcdefghijklmnopqrstuvwxyz";
 const  dataText = "aymn.me"
 var LoaderText = document.querySelector("#loader-text");
