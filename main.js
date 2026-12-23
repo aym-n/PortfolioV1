@@ -1117,7 +1117,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     document.getElementById("np-title").textContent = song.title;
     document.getElementById("np-artist").textContent = song.artist;
     const art = document.getElementById("np-art");
-    if (song.art) art.src = API + song.art; else art.removeAttribute("src");
+    if (song.art || song.cover) art.src = song.art ? API + song.art : song.cover; else art.removeAttribute("src");
     tune(song).then(function (t) {
       if (t && t.art) art.src = t.art;
       art.classList.toggle("explicit", !!(t && t.explicit));
