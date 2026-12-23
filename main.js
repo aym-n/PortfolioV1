@@ -1067,16 +1067,18 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   }, 8000);
 }
 
-// Now playing in my room: shows the song the desk ticker heard in the last 8 minutes (cv.aymn.me/room has the rest).
+// Now playing in my room: shows the song the desk ticker heard in the last 5 minutes (cv.aymn.me/room has the rest).
 (function () {
   const card = document.getElementById("now-playing");
   if (!card) return;
-  const API = "https://room.aymn-me.workers.dev", LIVE_MS = 8 * 60 * 1000;
+  const songList = document.getElementById("heard-songs"), birdList = document.getElementById("heard-birds");
+  const API = "https://room.aymn-me.workers.dev", LIVE_MS = 5 * 60 * 1000;
   async function check() {
     let song;
     try {
       const log = await (await fetch(API, { cache: "no-store" })).json();
       song = log.filter(function (e) { return e.type === "song"; }).pop();
+      if (songList) showHeard(log);
     } catch (e) { return; }
     if (!song || Date.now() - song.at > LIVE_MS) { card.hidden = true; return; }
     document.getElementById("np-title").textContent = song.title;
@@ -1084,6 +1086,38 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     const art = document.getElementById("np-art");
     if (song.art) art.src = API + song.art; else art.removeAttribute("src");
     card.hidden = false;
+  }
+  // The heard around me section: the 3 latest songs and the 3 birds heard most recently.
+  const esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+  const ago = function (ms) {
+    const m = Math.floor((Date.now() - ms) / 60000);
+    return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.floor(m / 60) + " h ago" : Math.floor(m / 1440) + " d ago";
+  };
+  const photos = {};  // bird name -> Wikipedia photo, looked up once per visit
+  const row = function (img, name, sub, at, bird) {
+    return '<li><a class="interactable" data-type="link" href="room/">' +
+      (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="heard-ph"' + (bird ? ' data-bird="' + esc(bird) + '"' : "") + "></span>") +
+      '<span class="heard-copy"><span class="heard-name">' + esc(name) + "</span><span>" + esc(sub) + "</span></span><small>" + ago(at) + "</small></a></li>";
+  };
+  function showHeard(log) {
+    const songs = log.filter(function (e) { return e.type === "song"; }).slice(-3).reverse();
+    const last = {};
+    log.forEach(function (e) { if (e.type === "bird") { delete last[e.name]; last[e.name] = e; } });
+    const birds = Object.values(last).slice(-3).reverse();
+    songList.innerHTML = songs.map(function (s) { return row(s.art ? API + s.art : "", s.title, s.artist, s.at); }).join("") ||
+      '<li class="heard-empty">quiet so far.</li>';
+    birdList.innerHTML = birds.map(function (b) { return row(photos[b.name] || "", b.name, "singing outside", b.at, b.name); }).join("") ||
+      '<li class="heard-empty">no birds yet.</li>';
+    birdList.querySelectorAll("[data-bird]").forEach(function (el) {
+      const name = el.dataset.bird;
+      fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(name.replace(/ /g, "_")))
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j.thumbnail) return;
+          photos[name] = j.thumbnail.source;
+          el.outerHTML = '<img src="' + esc(j.thumbnail.source) + '" alt="" loading="lazy">';
+        }).catch(function () {});
+    });
   }
   check();
   setInterval(check, 30000);
