@@ -210,7 +210,9 @@ async function pic(key, url, pick) {
 const cover = s => pic('s:' + s.title + '|' + s.artist,
   `https://itunes.apple.com/search?entity=song&limit=1&term=${encodeURIComponent(s.title.replace(/\s*[([].*?[)\]]/g, '') + ' ' + s.artist.split(/[,&]/)[0])}`,
   j => j.results?.[0]?.artworkUrl100?.replace('100x100', '300x300'));
-const photo = name => pic('b:' + name, `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name.replace(/ /g, '_'))}`,
+// Wikipedia page for a bird; a few names the phone uses have no page of their own.
+const page = n => ({'Gray-headed Swamphen': 'Grey-headed_swamphen'})[n] || n.replace(/ /g, '_');
+const photo = name => pic('b:' + name, `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(page(name))}`,
   j => j.thumbnail?.source);
 // Images fill in after the list is drawn: <img data-pic="..."> gets its src once the lookup returns.
 function fillPics(root) {
@@ -251,7 +253,7 @@ function blurExplicit(root) {
 const tuneAttr = s => ` data-tune="${esc(JSON.stringify({title: s.title, artist: s.artist}))}"`;
 // The song's own Apple Music page when the phone sent it (from Shazam), otherwise a search.
 const music = s => s.music || 'https://music.apple.com/us/search?term=' + encodeURIComponent(s.title + ' ' + s.artist);
-const wiki = n => 'https://en.wikipedia.org/wiki/' + encodeURIComponent(n.replace(/ /g, '_'));
+const wiki = n => 'https://en.wikipedia.org/wiki/' + encodeURIComponent(page(n));
 const view = {songSort: 'time', birdSort: 'time', birdRarity: ''};
 document.querySelectorAll('[data-k]').forEach(group => group.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;

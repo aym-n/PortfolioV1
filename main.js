@@ -1140,6 +1140,8 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + " min ago" : s < 86400 ? Math.floor(s / 3600) + " h ago" : Math.floor(s / 86400) + " d ago";
   };
   const photos = {};  // bird name -> Wikipedia photo, looked up once per visit
+  // Wikipedia page for a bird; a few names the phone uses have no page of their own.
+  const page = function (n) { return { "Gray-headed Swamphen": "Grey-headed_swamphen" }[n] || n.replace(/ /g, "_"); };
   // A song opens on Apple Music, a bird on Wikipedia.
   const row = function (img, name, sub, at, bird, href) {
     return '<li><a class="interactable" data-type="link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' +
@@ -1165,12 +1167,12 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
       });
     });
     birdList.innerHTML = birds.map(function (b) {
-      return row(photos[b.name] || "", b.name, "singing outside", b.at, b.name, "https://en.wikipedia.org/wiki/" + encodeURIComponent(b.name.replace(/ /g, "_")));
+      return row(photos[b.name] || "", b.name, "singing outside", b.at, b.name, "https://en.wikipedia.org/wiki/" + encodeURIComponent(page(b.name)));
     }).join("") ||
       '<li class="heard-empty">no birds yet.</li>';
     birdList.querySelectorAll("[data-bird]").forEach(function (el) {
       const name = el.dataset.bird;
-      fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(name.replace(/ /g, "_")))
+      fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(page(name)))
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (!j.thumbnail) return;
