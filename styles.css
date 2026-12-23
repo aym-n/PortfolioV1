@@ -2011,3 +2011,9 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
     .heard-list li a{ flex-direction: row; align-items: center; gap: 0.8rem; text-align: left; }
     .heard-list small{ font-size: 0.78em; }
 }
+.heard-actions{ display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.heard-refresh{ border: 1px solid #d9d3cc; border-radius: 999px; background: none; padding: 0.4rem 1rem; color: #1a1614; font-size: 0.95rem; cursor: none; }
+.heard-refresh:hover{ color: var(--ink); border-color: var(--ink); }
+.heard-refresh:disabled{ opacity: 0.5; }
+@media (hover: none), (pointer: coarse){ .heard-refresh{ cursor: pointer; } }
+#heard{ padding-bottom: 3.5rem; }

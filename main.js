@@ -1087,7 +1087,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     if (song.art) art.src = API + song.art; else art.removeAttribute("src");
     card.hidden = false;
   }
-  // The heard around me section: the 3 latest songs and the 3 birds heard most recently.
+  // The heard around me section: the latest song and the bird heard most recently.
   const esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   const ago = function (ms) {
     const m = Math.floor((Date.now() - ms) / 60000);
@@ -1100,10 +1100,10 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
       '<span class="heard-copy"><span class="heard-name">' + esc(name) + "</span><span>" + esc(sub) + "</span></span><small>" + ago(at) + "</small></a></li>";
   };
   function showHeard(log) {
-    const songs = log.filter(function (e) { return e.type === "song"; }).slice(-3).reverse();
+    const songs = log.filter(function (e) { return e.type === "song"; }).slice(-1);
     const last = {};
     log.forEach(function (e) { if (e.type === "bird") { delete last[e.name]; last[e.name] = e; } });
-    const birds = Object.values(last).slice(-3).reverse();
+    const birds = Object.values(last).slice(-1);
     songList.innerHTML = songs.map(function (s) { return row(s.art ? API + s.art : "", s.title, s.artist, s.at); }).join("") ||
       '<li class="heard-empty">quiet so far.</li>';
     birdList.innerHTML = birds.map(function (b) { return row(photos[b.name] || "", b.name, "singing outside", b.at, b.name); }).join("") ||
@@ -1119,6 +1119,11 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
         }).catch(function () {});
     });
   }
+  const refresh = document.getElementById("heard-refresh");
+  if (refresh) refresh.addEventListener("click", function () {
+    refresh.disabled = true;
+    check().finally(function () { refresh.disabled = false; });
+  });
   check();
   setInterval(check, 30000);
 })();
