@@ -181,7 +181,9 @@ function fillPics(root) {
     const src = await photo(el.dataset.bird); if (src) el.outerHTML = `<img src="${esc(src)}" alt="" loading="lazy">`;
   });
 }
-const songPh = s => `<div class="ph" data-song="${esc(JSON.stringify({title: s.title, artist: s.artist}))}"></div>`;
+// The cover the ticker showed (sent by the phone); older entries without one fall back to an iTunes search.
+const songPh = s => s.art ? `<img src="${esc(API + s.art)}" alt="" loading="lazy">`
+  : `<div class="ph" data-song="${esc(JSON.stringify({title: s.title, artist: s.artist}))}"></div>`;
 const birdPh = n => `<div class="ph" data-bird="${esc(n)}"></div>`;
 const eq = '<span class="eq"><i></i><i></i><i></i><i></i></span>';
 
