@@ -102,18 +102,12 @@ a.song:hover .t { text-decoration: underline; text-underline-offset: .18em; }
 .song { display: flex; gap: .9rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line); }
 .song img, .song .ph { width: 3rem; height: 3rem; border-radius: .45rem; object-fit: cover; flex: none; background: var(--card); }
 .room .song .t { margin: 0; line-height: 1.3; font-size: 1rem; }
-.room .song .a { margin: 0; font-size: .9rem; line-height: 1.3; }
+.room .song .a { margin: 0; font-size: .9rem; line-height: 1.3; color: var(--muted); }
 .song time { margin-left: auto; font-size: .85rem; color: var(--muted); white-space: nowrap; padding-left: .8rem; }
 
 /* birds */
-.room .bird { color: inherit; display: flex; gap: 1rem; align-items: center; padding: .8rem; border-radius: 1rem; background: var(--card);
-  border: 1px solid var(--line); margin-bottom: .7rem; transition: border-color .2s; }
-.bird:hover { border-color: rgba(169, 189, 245, .35); }
-.bird img, .bird .ph { width: 4.2rem; height: 4.2rem; border-radius: .7rem; object-fit: cover; flex: none; background: #241d19; }
-.bird .t { margin: 0; font: 400 1.15rem/1.25 'Basique Pro', sans-serif; }
-.room .bird .a { margin: .15rem 0 0; font-size: .88rem; }
 .pill { display: inline-block; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; padding: .1rem .5rem;
-  border-radius: 1rem; margin-left: .4rem; vertical-align: 2px; border: 1px solid currentColor; }
+  border-radius: 1rem; margin-left: .45rem; vertical-align: 1px; border: 1px solid currentColor; line-height: 1.5; }
 .common { color: #8f8780; } .uncommon { color: var(--secondary); } .rare { color: #f5b942; } .very-rare { color: #ff6b6b; }
 
 button.more { font: inherit; color: var(--secondary); background: none; border: 1px solid rgba(169, 189, 245, .3);
@@ -126,6 +120,14 @@ button.more:hover { color: #fff; border-color: #fff; }
 .tools button:hover { color: #fff; border-color: rgba(169, 189, 245, .4); }
 .tools button.on { color: #fff; border-color: var(--secondary); background: rgba(77, 111, 224, .18); }
 .tools .gap { width: .6rem; }
+/* rarity filters wear their rarity's colour */
+.tools [data-k=birdRarity] button[data-v=common] { color: #8f8780; }
+.tools [data-k=birdRarity] button[data-v=uncommon] { color: var(--secondary); }
+.tools [data-k=birdRarity] button[data-v=rare] { color: #f5b942; }
+.tools [data-k=birdRarity] button[data-v="very rare"] { color: #ff6b6b; }
+.tools [data-k=birdRarity] button:not([data-v=""]) { border-color: color-mix(in srgb, currentColor 40%, transparent); }
+.tools [data-k=birdRarity] button:not([data-v=""]):hover,
+.tools [data-k=birdRarity] button.on:not([data-v=""]) { border-color: currentColor; background: color-mix(in srgb, currentColor 18%, transparent); }
 /* explicit covers stay blurred until hovered */
 img.explicit { filter: blur(7px); clip-path: inset(0 round .45rem); transition: filter .3s ease; }
 img.explicit:hover, .now:hover img.explicit, .song:hover img.explicit { filter: none; }
@@ -303,8 +305,8 @@ function draw(log) {
   if (view.birdSort === 'az') shownBirds.sort((a, b) => a.name.localeCompare(b.name));
   document.getElementById('birds').innerHTML = shownBirds.map(b => {
     const r = rarity(b.likely);
-    return `<a class="bird" href="${wiki(b.name)}" target="_blank" rel="noopener">${birdPh(b.name)}<div><p class="t">${esc(b.name)}${r ? `<span class="pill ${r.replace(' ', '-')}">${r}</span>` : ''}</p>
-      <p class="a">heard ${b.n === 1 ? 'once' : b.n + ' times'} · last ${ago(b.last)}</p></div></a>`;
+    return `<a class="song" href="${wiki(b.name)}" target="_blank" rel="noopener">${birdPh(b.name)}<div><p class="t">${esc(b.name)}${r ? `<span class="pill ${r.replace(' ', '-')}">${r}</span>` : ''}</p>
+      <p class="a">heard ${b.n === 1 ? 'once' : b.n + ' times'}</p></div><time>${ago(b.last)}</time></a>`;
   }).join('') || `<p class="empty">${birds.length ? 'None of that kind yet.' : 'No birds yet.'}</p>`;
 
   fillPics(document.body);
