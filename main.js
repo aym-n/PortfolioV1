@@ -1128,6 +1128,8 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   let inView = false;
   function merge() {
     const target = songList && songList.querySelector("li img, li .heard-ph");
+    // While the card floats, the song's row in the section is an empty slot it will fill.
+    if (songList) songList.classList.toggle("awaiting", !card.hidden && !inView);
     if (!inView || card.hidden || !target) {
       card.classList.remove("merged");
       card.style.translate = card.style.scale = "";

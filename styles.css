@@ -2025,3 +2025,5 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
 .heard-actions a{ background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 100%; background-size: 0 2px; transition: background-size 0.28s ease; }
 .heard-actions a:hover,
 .heard-actions a:focus-visible{ background-size: 100% 2px; }
+.heard-list li a > *{ transition: opacity 0.35s ease 0.4s; }
+.heard-list.awaiting li a > *{ opacity: 0; transition: opacity 0.2s ease; }
