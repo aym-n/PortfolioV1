@@ -1144,6 +1144,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   if (heard && "IntersectionObserver" in window) new IntersectionObserver(function (es) {
     inView = es[0].isIntersecting;
     merge();
+    setTimeout(merge, 1100);  // again once the section's own slide-in (1 s) has settled
   }, { threshold: 0.45 }).observe(heard);
   let queued = false;  // while merged, keep the card on the row as the page scrolls (smooth scrolling moves it after the merge starts)
   addEventListener("scroll", function () {

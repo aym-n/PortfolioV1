@@ -2016,7 +2016,6 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
 .heard-refresh:hover{ color: var(--ink); border-color: var(--ink); }
 .heard-refresh:disabled{ opacity: 0.5; }
 @media (hover: none), (pointer: coarse){ .heard-refresh{ cursor: pointer; } }
-#heard{ padding-bottom: 3.5rem; }
 .now-playing{ transform-origin: 0 0; transition: translate 0.7s cubic-bezier(.2,.8,.2,1), scale 0.7s cubic-bezier(.2,.8,.2,1), opacity 0.35s ease, border-color 0.2s; }
 .now-playing.merged{ opacity: 0; pointer-events: none; transition: translate 0.7s cubic-bezier(.2,.8,.2,1), scale 0.7s cubic-bezier(.2,.8,.2,1), opacity 0.3s ease 0.45s; }
 .heard-now{ color: var(--ink); font-weight: 600; display: inline-flex; align-items: center; }
@@ -2027,3 +2026,21 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
 .heard-actions a:focus-visible{ background-size: 100% 2px; }
 .heard-list li a > *{ transition: opacity 0.35s ease 0.4s; }
 .heard-list.awaiting li a > *{ opacity: 0; transition: opacity 0.2s ease; }
+/* heard around me sits in the dark skewed section above the emoji wall. */
+#wall > #heard{ margin-bottom: 4.5rem; }
+#heard .heard-stage{ width: 100%; }
+#heard .writing-list{ border-top-color: rgba(255, 244, 236, 0.14); }
+#heard .writing-list li a{ color: #f6efe8 !important; border-bottom-color: rgba(255, 244, 236, 0.14); }
+#heard .writing-list li a:hover,
+#heard .writing-list li a:focus-visible{ color: #fff !important; background: rgba(169, 189, 245, 0.08); }
+#heard .heard-copy > span:last-child,
+#heard .heard-list small{ color: #a59d96; }
+#heard .heard-label,
+#heard .heard-now{ color: var(--secondary); }
+#heard .heard-now .np-eq i{ background: var(--secondary); }
+#heard .heard-list .heard-ph{ background: #2a2420; }
+#heard .heard-list .heard-empty{ color: #a59d96; border-bottom-color: rgba(255, 244, 236, 0.14); }
+#heard .heard-actions a{ color: #f6efe8 !important; text-decoration: none !important; }
+#heard .heard-refresh{ color: #f6efe8; border-color: rgba(255, 244, 236, 0.22); }
+#heard .heard-refresh:hover{ color: #fff; border-color: var(--secondary); }
+@media (max-width: 700px){ #heard h2.display-2{ white-space: nowrap; font-size: clamp(1.9rem, 9.4vw, 2.7rem); } }
