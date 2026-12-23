@@ -1086,12 +1086,15 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     document.getElementById("np-artist").textContent = song.artist;
     const art = document.getElementById("np-art");
     if (song.art) art.src = API + song.art; else art.removeAttribute("src");
-    tune(song).then(function (t) { art.classList.toggle("explicit", !!(t && t.explicit)); });
+    tune(song).then(function (t) {
+      if (t && t.art) art.src = t.art;
+      art.classList.toggle("explicit", !!(t && t.explicit));
+    });
     card.hidden = false;
     merge();
   }
   // The song on Apple Music and whether it is marked explicit, from the iTunes search; kept for next visit.
-  const tunes = JSON.parse(localStorage.getItem("tunes2") || "{}");
+  const tunes = JSON.parse(localStorage.getItem("tunes3") || "{}");
   function tune(s) {
     const key = s.title + "|" + s.artist;
     if (tunes[key]) return Promise.resolve(tunes[key]);
@@ -1101,8 +1104,9 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
       .then(function (j) {
         const t = j.results && j.results[0];
         if (!t) return null;
-        tunes[key] = { url: t.trackViewUrl, explicit: t.trackExplicitness !== "notExplicit" };
-        localStorage.setItem("tunes2", JSON.stringify(tunes));
+        // Apple Music's cover, which for a clean version is often a different, tamer picture; blurred only if explicit.
+        tunes[key] = { url: t.trackViewUrl, art: (t.artworkUrl100 || "").replace("100x100", "300x300"), explicit: t.trackExplicitness === "explicit" };
+        localStorage.setItem("tunes3", JSON.stringify(tunes));
         return tunes[key];
       }).catch(function () { return null; });
   }
@@ -1135,6 +1139,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
         if (!t || !a) return;
         if (t.url) a.href = t.url;
         const img = a.querySelector("img");
+        if (img && t.art) img.src = t.art;
         if (img) img.classList.toggle("explicit", t.explicit);
       });
     });

@@ -221,8 +221,8 @@ function fillPics(root) {
     const src = await photo(el.dataset.bird); if (src) el.outerHTML = `<img src="${esc(src)}" alt="" loading="lazy">`;
   });
 }
-// Whether a song is marked explicit (iTunes search, shared with the homepage's cache); its cover gets blurred.
-const tunes = JSON.parse(localStorage.tunes2 || '{}');
+// The song on Apple Music (iTunes search, shared with the homepage's cache): its link, its cover, and whether it is explicit.
+const tunes = JSON.parse(localStorage.tunes3 || '{}');
 async function tune(s) {
   const key = s.title + '|' + s.artist;
   if (tunes[key]) return tunes[key];
@@ -230,15 +230,17 @@ async function tune(s) {
     const term = s.title.replace(/\s*[([].*?[)\]]/g, '') + ' ' + s.artist.split(/[,&]/)[0];
     const t = (await (await fetch(`https://itunes.apple.com/search?entity=song&limit=1&term=${encodeURIComponent(term)}`)).json()).results?.[0];
     if (!t) return null;
-    tunes[key] = {url: t.trackViewUrl, explicit: t.trackExplicitness !== 'notExplicit'};
-    localStorage.tunes2 = JSON.stringify(tunes);
+    tunes[key] = {url: t.trackViewUrl, art: (t.artworkUrl100 || '').replace('100x100', '300x300'), explicit: t.trackExplicitness === 'explicit'};
+    localStorage.tunes3 = JSON.stringify(tunes);
     return tunes[key];
   } catch { return null; }
 }
 function blurExplicit(root) {
   root.querySelectorAll('[data-tune]').forEach(async el => {
     const t = await tune(JSON.parse(el.dataset.tune));
-    if (t?.explicit) el.querySelector('img')?.classList.add('explicit');
+    const img = el.querySelector('img');
+    if (img && t?.art) img.src = t.art;  // Apple Music's cover: a clean version's is often a different picture
+    if (t?.explicit) img?.classList.add('explicit');
     if (t?.url && el.matches('a')) el.href = t.url;
   });
 }
