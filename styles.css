@@ -1801,8 +1801,22 @@ html.wipe-in .page-wipe,
     color: #f6efe8;
     border-top: 3px solid var(--primary);
 }
+/* Home page: the footer's top edge slants like the skewed sections (tan 3deg = 5.24% of the width), and sits on
+   the emoji wall's slanted bottom edge. */
 body:not(.project-page) .site-footer{
-    margin-top: -3.4rem;
+    margin-top: calc(-2.62vw - 1.5rem);
+    border-top: 0;
+    clip-path: polygon(0 5.24vw, 100% 0, 100% 100%, 0 100%);
+}
+body:not(.project-page) .site-footer::before{
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 2.62vw;
+    height: 3px;
+    background: var(--primary);
+    transform: skewY(-3deg);
 }
 .site-footer-inner{
     display: grid;
@@ -1815,7 +1829,7 @@ body:not(.project-page) .site-footer{
     padding: 2.8rem 1.25rem 5.5rem;
 }
 body:not(.project-page) .site-footer-inner{
-    padding-top: 4.6rem;
+    padding-top: calc(2.4rem + 5.24vw);
 }
 .site-footer-name{
     margin: 0;
