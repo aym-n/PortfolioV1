@@ -2067,10 +2067,12 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
         --wall-cell: 4.5rem;
         grid-area: board;
         display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-columns: repeat(var(--wall-cols, 6), minmax(0, 1fr));
         grid-auto-rows: max-content;
         width: 100%;
-        aspect-ratio: 1;
+        /* as tall as the text beside it: its own emojis don't set its height (main.js shrinks them to fit) */
+        contain: size;
+        align-self: stretch;
     }
     .wall-board .wall-tile{ width: auto; height: auto; aspect-ratio: 1; }
     /* The slanted divider rises to the right, so it needs more room under the refresh button. */

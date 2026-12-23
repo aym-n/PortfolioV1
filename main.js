@@ -846,8 +846,26 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
         </article>`;
       }).join("");
     }
+    fitWall();
     renderPicker();
   };
+
+  // Large screens: the board is as tall as the text beside it, and once the emojis fill it they get smaller
+  // (more columns) so they all still fit.
+  const wide = window.matchMedia("(min-width: 992px)");
+  const fitWall = () => {
+    if (!wide.matches) { wallBoard.style.removeProperty("--wall-cols"); wallBoard.style.removeProperty("--wall-cell"); return; }
+    const cs = getComputedStyle(wallBoard), gap = parseFloat(cs.columnGap) || 0;
+    const w = wallBoard.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const h = wallBoard.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const n = wallBoard.querySelectorAll(".wall-tile").length;
+    const cell = (c) => (w - gap * (c - 1)) / c;
+    let cols = 6;
+    while (cols < 40 && Math.ceil(n / cols) * (cell(cols) + gap) - gap > h) cols++;
+    wallBoard.style.setProperty("--wall-cols", cols);
+    wallBoard.style.setProperty("--wall-cell", cell(cols) + "px");
+  };
+  new ResizeObserver(fitWall).observe(wallBoard);
 
   const readLocal = () => {
     try {
