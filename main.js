@@ -1066,3 +1066,25 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     }).catch(() => {});
   }, 8000);
 }
+
+// Now playing in my room: shows the song the desk ticker heard in the last 8 minutes (cv.aymn.me/room has the rest).
+(function () {
+  const card = document.getElementById("now-playing");
+  if (!card) return;
+  const API = "https://room.aymn-me.workers.dev", LIVE_MS = 8 * 60 * 1000;
+  async function check() {
+    let song;
+    try {
+      const log = await (await fetch(API, { cache: "no-store" })).json();
+      song = log.filter(function (e) { return e.type === "song"; }).pop();
+    } catch (e) { return; }
+    if (!song || Date.now() - song.at > LIVE_MS) { card.hidden = true; return; }
+    document.getElementById("np-title").textContent = song.title;
+    document.getElementById("np-artist").textContent = song.artist;
+    const art = document.getElementById("np-art");
+    if (song.art) art.src = API + song.art; else art.removeAttribute("src");
+    card.hidden = false;
+  }
+  check();
+  setInterval(check, 30000);
+})();
