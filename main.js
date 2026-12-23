@@ -1134,13 +1134,13 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     log.forEach(function (e) { if (e.type === "bird") { delete last[e.name]; last[e.name] = e; } });
     const birds = Object.values(last).slice(-1);
     songList.innerHTML = songs.map(function (s) {
-      return row(s.art ? API + s.art : "", s.title, s.artist, s.at, "", "https://music.apple.com/us/search?term=" + encodeURIComponent(s.title + " " + s.artist));
+      return row(s.art ? API + s.art : "", s.title, s.artist, s.at, "", s.music || "https://music.apple.com/us/search?term=" + encodeURIComponent(s.title + " " + s.artist));
     }).join("") || '<li class="heard-empty">quiet so far.</li>';
     songs.forEach(function (s) {
       tune(s).then(function (t) {
         const a = songList.querySelector("a");
         if (!t || !a) return;
-        if (t.url) a.href = t.url;
+        if (t.url && !s.music) a.href = t.url;  // the phone's link (from Shazam) is the exact page
         const img = a.querySelector("img");
         if (img && t.art) img.src = t.art;
         if (img) img.classList.toggle("explicit", t.explicit);

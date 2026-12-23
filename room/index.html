@@ -245,11 +245,12 @@ function blurExplicit(root) {
     const img = el.querySelector('img');
     if (img && t?.art) img.src = t.art;  // Apple Music's cover: a clean version's is often a different picture
     if (t?.explicit) img?.classList.add('explicit');
-    if (t?.url && el.matches('a')) el.href = t.url;
+    if (t?.url && el.matches('a') && el.href.includes('/search?')) el.href = t.url;
   });
 }
 const tuneAttr = s => ` data-tune="${esc(JSON.stringify({title: s.title, artist: s.artist}))}"`;
-const music = s => 'https://music.apple.com/us/search?term=' + encodeURIComponent(s.title + ' ' + s.artist);
+// The song's own Apple Music page when the phone sent it (from Shazam), otherwise a search.
+const music = s => s.music || 'https://music.apple.com/us/search?term=' + encodeURIComponent(s.title + ' ' + s.artist);
 const wiki = n => 'https://en.wikipedia.org/wiki/' + encodeURIComponent(n.replace(/ /g, '_'));
 const view = {songSort: 'time', birdSort: 'time', birdRarity: ''};
 document.querySelectorAll('[data-k]').forEach(group => group.addEventListener('click', e => {
