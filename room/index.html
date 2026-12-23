@@ -285,8 +285,9 @@ function draw(log) {
   const topBird = [...birds].sort((a, b) => b.n - a.n)[0];
 
   let live = '';
-  const s = songs[0];
-  if (s && now - s.at < LIVE_SONG_MS) live += `<div class="now"${tuneAttr(s)}>${songPh(s)}<div><p class="label">${eq}playing in my room</p>
+  // What the phone says is on right now (sent the moment a song starts or stops); the latest logged song until it has said.
+  const p = window.playing, s = p?.at ? (p.title && now - p.at < 20 * 60e3 ? p : null) : (songs[0] && now - songs[0].at < LIVE_SONG_MS ? songs[0] : null);
+  if (s) live += `<div class="now"${tuneAttr(s)}>${songPh(s)}<div><p class="label">${eq}playing in my room</p>
     <p class="t">${esc(s.title)}</p><p class="muted" style="margin:0">${esc(s.artist)}</p></div></div>`;
   const b = birds[0];
   if (b && now - b.last < LIVE_BIRD_MS) live += `<a class="now" href="${wiki(b.name)}" target="_blank" rel="noopener">${birdPh(b.name)}<div><p class="label">${eq}singing outside</p>
@@ -325,7 +326,14 @@ function draw(log) {
 async function load() {
   try { window.log = await (await fetch(API, {cache: 'no-store'})).json(); draw(window.log); } catch {}
 }
-load(); setInterval(load, 30e3);
+let nowKey = '';
+async function poll() {
+  if (document.hidden) return;
+  try { window.playing = await (await fetch(API + '/now', {cache: 'no-store'})).json(); } catch { return; }
+  const k = JSON.stringify(window.playing);
+  if (k !== nowKey) { nowKey = k; if (window.log) draw(window.log); }
+}
+poll().then(load); setInterval(load, 30e3); setInterval(poll, 10e3);
 </script>
 </body>
 </html>

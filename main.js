@@ -1092,14 +1092,28 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   if (!card) return;
   const songList = document.getElementById("heard-songs"), birdList = document.getElementById("heard-birds");
   const API = "https://room.aymn-me.workers.dev", LIVE_MS = 5 * 60 * 1000;
+  let logged = null, playing = null;  // latest logged song; what the phone says is on right now (sent the moment it starts or stops)
   async function check() {
-    let song;
     try {
       const log = await (await fetch(API, { cache: "no-store" })).json();
-      song = log.filter(function (e) { return e.type === "song"; }).pop();
+      logged = log.filter(function (e) { return e.type === "song"; }).pop();
       if (songList) showHeard(log);
     } catch (e) { return; }
-    if (!song || Date.now() - song.at > LIVE_MS) { card.hidden = true; merge(); return; }
+    show();
+  }
+  let nowKey = "";
+  async function poll() {
+    if (document.hidden) return;
+    try { playing = await (await fetch(API + "/now", { cache: "no-store" })).json(); } catch (e) { return; }
+    const k = JSON.stringify(playing);
+    if (k !== nowKey) { nowKey = k; show(); }
+  }
+  function show() {
+    // The phone's word wins once it has sent one; a title left over from over 20 min ago means the phone went quiet.
+    const song = playing && playing.at
+      ? (playing.title && Date.now() - playing.at < 20 * 60 * 1000 ? playing : null)
+      : (logged && Date.now() - logged.at < LIVE_MS ? logged : null);
+    if (!song) { card.hidden = true; merge(); return; }
     document.getElementById("np-title").textContent = song.title;
     document.getElementById("np-artist").textContent = song.artist;
     const art = document.getElementById("np-art");
@@ -1215,8 +1229,9 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     refresh.disabled = true;
     check().finally(function () { refresh.disabled = false; });
   });
-  check();
+  poll().then(check);
   setInterval(check, 30000);
+  setInterval(poll, 10000);
 })();
 
 // The scrollbar takes the colour of the section beside it, so a dark section has no light strip down its right edge.
