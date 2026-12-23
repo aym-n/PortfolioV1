@@ -1115,11 +1115,11 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   }
   // The heard around me section: the latest song and the bird heard most recently.
   const esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
-  // The time it was heard (with the day if not today); a song says "now" for its first 5 minutes.
+  // How long ago it was heard; a song says "now" for its first 5 minutes.
   const when = function (ms, song) {
     if (song && Date.now() - ms < LIVE_MS) return '<span class="heard-now"><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span>now</span>';
-    const d = new Date(ms), time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    return d.toDateString() === new Date().toDateString() ? time : d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + ", " + time;
+    const s = (Date.now() - ms) / 1000;
+    return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + " min ago" : s < 86400 ? Math.floor(s / 3600) + " h ago" : Math.floor(s / 86400) + " d ago";
   };
   const photos = {};  // bird name -> Wikipedia photo, looked up once per visit
   // A song opens on Apple Music, a bird on Wikipedia.
