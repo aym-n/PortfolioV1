@@ -1068,6 +1068,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
 }
 
 // Now playing in my room: shows the song the desk ticker heard in the last 5 minutes (cv.aymn.me/room has the rest).
+// The card is fixed, so the merge reads its position fresh each time rather than tracking scroll.
 (function () {
   const card = document.getElementById("now-playing");
   if (!card) return;
@@ -1080,24 +1081,27 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
       song = log.filter(function (e) { return e.type === "song"; }).pop();
       if (songList) showHeard(log);
     } catch (e) { return; }
-    if (!song || Date.now() - song.at > LIVE_MS) { card.hidden = true; return; }
+    if (!song || Date.now() - song.at > LIVE_MS) { card.hidden = true; merge(); return; }
     document.getElementById("np-title").textContent = song.title;
     document.getElementById("np-artist").textContent = song.artist;
     const art = document.getElementById("np-art");
     if (song.art) art.src = API + song.art; else art.removeAttribute("src");
     card.hidden = false;
+    merge();
   }
   // The heard around me section: the latest song and the bird heard most recently.
   const esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
-  const ago = function (ms) {
-    const m = Math.floor((Date.now() - ms) / 60000);
-    return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.floor(m / 60) + " h ago" : Math.floor(m / 1440) + " d ago";
+  // The time it was heard (with the day if not today); a song says "now" for its first 5 minutes.
+  const when = function (ms, song) {
+    if (song && Date.now() - ms < LIVE_MS) return '<span class="heard-now"><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span>now</span>';
+    const d = new Date(ms), time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    return d.toDateString() === new Date().toDateString() ? time : d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + ", " + time;
   };
   const photos = {};  // bird name -> Wikipedia photo, looked up once per visit
   const row = function (img, name, sub, at, bird) {
     return '<li><a class="interactable" data-type="link" href="room/">' +
       (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="heard-ph"' + (bird ? ' data-bird="' + esc(bird) + '"' : "") + "></span>") +
-      '<span class="heard-copy"><span class="heard-name">' + esc(name) + "</span><span>" + esc(sub) + "</span></span><small>" + ago(at) + "</small></a></li>";
+      '<span class="heard-copy"><span class="heard-name">' + esc(name) + "</span><span>" + esc(sub) + "</span></span><small>" + when(at, !bird) + "</small></a></li>";
   };
   function showHeard(log) {
     const songs = log.filter(function (e) { return e.type === "song"; }).slice(-1);
@@ -1119,6 +1123,32 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
         }).catch(function () {});
     });
   }
+  // Scrolled down to the section: the floating card glides onto the song's row there and fades into it.
+  const heard = document.getElementById("heard");
+  let inView = false;
+  function merge() {
+    const target = songList && songList.querySelector("li img, li .heard-ph");
+    if (!inView || card.hidden || !target) {
+      card.classList.remove("merged");
+      card.style.translate = card.style.scale = "";
+      return;
+    }
+    // Untransformed spots (offset*, not the moving box): the card is fixed, so its offsets are viewport positions.
+    const img = card.querySelector("img"), t = target.getBoundingClientRect(), s = t.width / img.offsetWidth;
+    card.style.scale = String(s);
+    card.style.translate = (t.left - card.offsetLeft - img.offsetLeft * s) + "px " + (t.top - card.offsetTop - img.offsetTop * s) + "px";
+    card.classList.add("merged");
+  }
+  if (heard && "IntersectionObserver" in window) new IntersectionObserver(function (es) {
+    inView = es[0].isIntersecting;
+    merge();
+  }, { threshold: 0.45 }).observe(heard);
+  let queued = false;  // while merged, keep the card on the row as the page scrolls (smooth scrolling moves it after the merge starts)
+  addEventListener("scroll", function () {
+    if (!inView || queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; merge(); });
+  }, { passive: true });
   const refresh = document.getElementById("heard-refresh");
   if (refresh) refresh.addEventListener("click", function () {
     refresh.disabled = true;

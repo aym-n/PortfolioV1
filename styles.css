@@ -1969,7 +1969,7 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
     background: rgba(22, 19, 17, 0.94);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
     color: #f6efe8 !important;
-    animation: np-in 0.5s ease both;
+    animation: np-in 0.5s ease backwards;
 }
 .now-playing[hidden]{ display: none; }
 .now-playing:hover{ border-color: var(--secondary); }
@@ -1987,7 +1987,7 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
 @keyframes np-eq{ 0%, 100%{ height: 25%; } 50%{ height: 100%; } }
 @keyframes np-in{ from{ opacity: 0; transform: translateY(0.6rem); } to{ opacity: 1; transform: none; } }
 @media (max-width: 760px){
-    .now-playing{ bottom: 4.3rem; left: 50%; transform: translateX(-50%); animation: none; }
+    .now-playing{ bottom: 4.3rem; left: 0; right: 0; margin: 0 auto; width: max-content; animation: none; }
 }
 @media (prefers-reduced-motion: reduce){
     .now-playing, .np-eq i{ animation: none; }
@@ -2017,3 +2017,11 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
 .heard-refresh:disabled{ opacity: 0.5; }
 @media (hover: none), (pointer: coarse){ .heard-refresh{ cursor: pointer; } }
 #heard{ padding-bottom: 3.5rem; }
+.now-playing{ transform-origin: 0 0; transition: translate 0.7s cubic-bezier(.2,.8,.2,1), scale 0.7s cubic-bezier(.2,.8,.2,1), opacity 0.35s ease, border-color 0.2s; }
+.now-playing.merged{ opacity: 0; pointer-events: none; transition: translate 0.7s cubic-bezier(.2,.8,.2,1), scale 0.7s cubic-bezier(.2,.8,.2,1), opacity 0.3s ease 0.45s; }
+.heard-now{ color: var(--ink); font-weight: 600; display: inline-flex; align-items: center; }
+.heard-now .np-eq i{ background: var(--ink); }
+@media (prefers-reduced-motion: reduce){ .now-playing, .now-playing.merged{ transition: opacity 0.2s; } }
+.heard-actions a{ background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 100%; background-size: 0 2px; transition: background-size 0.28s ease; }
+.heard-actions a:hover,
+.heard-actions a:focus-visible{ background-size: 100% 2px; }
