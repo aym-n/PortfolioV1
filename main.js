@@ -1142,7 +1142,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     card.classList.add("merged");
   }
   if (heard && "IntersectionObserver" in window) new IntersectionObserver(function (es) {
-    inView = es[0].isIntersecting;
+    inView = es[0].intersectionRatio >= 0.45;
     merge();
     setTimeout(merge, 1100);  // again once the section's own slide-in (1 s) has settled
   }, { threshold: 0.45 }).observe(heard);
