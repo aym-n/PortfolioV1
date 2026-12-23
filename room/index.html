@@ -222,16 +222,20 @@ function fillPics(root) {
   });
 }
 // The song on Apple Music (iTunes search, shared with the homepage's cache): its link, its cover, and whether it is explicit.
-const tunes = JSON.parse(localStorage.tunes3 || '{}');
+const tunes = JSON.parse(localStorage.tunes4 || '{}');
 async function tune(s) {
   const key = s.title + '|' + s.artist;
   if (tunes[key]) return tunes[key];
   try {
     const term = s.title.replace(/\s*[([].*?[)\]]/g, '') + ' ' + s.artist.split(/[,&]/)[0];
-    const t = (await (await fetch(`https://itunes.apple.com/search?entity=song&limit=1&term=${encodeURIComponent(term)}`)).json()).results?.[0];
+    // The search often returns a different song with a similar name: only take one whose title and artist match.
+    const bare = x => String(x).toLowerCase().replace(/\s*[([].*?[)\]]/g, '').replace(/[^a-z0-9]/g, '');
+    const lead = bare(s.artist.split(/[,&]/)[0]);
+    const t = (await (await fetch(`https://itunes.apple.com/search?entity=song&limit=10&term=${encodeURIComponent(term)}`)).json())
+      .results?.find(r => bare(r.trackName) === bare(s.title) && bare(r.artistName).includes(lead));
     if (!t) return null;
     tunes[key] = {url: t.trackViewUrl, art: (t.artworkUrl100 || '').replace('100x100', '300x300'), explicit: t.trackExplicitness === 'explicit'};
-    localStorage.tunes3 = JSON.stringify(tunes);
+    localStorage.tunes4 = JSON.stringify(tunes);
     return tunes[key];
   } catch { return null; }
 }

@@ -1094,19 +1094,22 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     merge();
   }
   // The song on Apple Music and whether it is marked explicit, from the iTunes search; kept for next visit.
-  const tunes = JSON.parse(localStorage.getItem("tunes3") || "{}");
+  const tunes = JSON.parse(localStorage.getItem("tunes4") || "{}");
   function tune(s) {
     const key = s.title + "|" + s.artist;
     if (tunes[key]) return Promise.resolve(tunes[key]);
     const term = s.title.replace(/\s*[([].*?[)\]]/g, "") + " " + s.artist.split(/[,&]/)[0];
-    return fetch("https://itunes.apple.com/search?entity=song&limit=1&term=" + encodeURIComponent(term))
+    // The search often returns a different song with a similar name: only take one whose title and artist match.
+    const bare = function (x) { return String(x).toLowerCase().replace(/\s*[([].*?[)\]]/g, "").replace(/[^a-z0-9]/g, ""); };
+    const lead = bare(s.artist.split(/[,&]/)[0]);
+    return fetch("https://itunes.apple.com/search?entity=song&limit=10&term=" + encodeURIComponent(term))
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        const t = j.results && j.results[0];
+        const t = (j.results || []).find(function (r) { return bare(r.trackName) === bare(s.title) && bare(r.artistName).includes(lead); });
         if (!t) return null;
         // Apple Music's cover, which for a clean version is often a different, tamer picture; blurred only if explicit.
         tunes[key] = { url: t.trackViewUrl, art: (t.artworkUrl100 || "").replace("100x100", "300x300"), explicit: t.trackExplicitness === "explicit" };
-        localStorage.setItem("tunes3", JSON.stringify(tunes));
+        localStorage.setItem("tunes4", JSON.stringify(tunes));
         return tunes[key];
       }).catch(function () { return null; });
   }
