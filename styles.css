@@ -2063,7 +2063,6 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
     #wall-picker{ grid-area: picker; }
     .wall-note{ grid-area: note; }
     #wall-status{ grid-area: status; }
-    .wall-toolbar, #wall-picker, .wall-note, #wall-status{ transform: skewY(3deg); transform-origin: 0; }
     .wall-board{
         --wall-cell: 4.5rem;
         grid-area: board;
