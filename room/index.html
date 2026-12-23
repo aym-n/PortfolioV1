@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-PX4FFYEB8E');
+      // Load Google Analytics after the page has finished, so it does not slow the first view.
+      addEventListener('load', function () {
+        setTimeout(function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-PX4FFYEB8E';
+          document.head.appendChild(s);
+        }, 3000);
+      });
+    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>heard around me | Ayman Makroo</title>
+<meta name="description" content="Songs playing in my room and birds singing outside it, as heard by a phone on my desk.">
+<link rel="canonical" href="https://cv.aymn.me/room/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ayman Makroo">
+<meta property="og:title" content="heard around me | Ayman Makroo">
+<meta property="og:description" content="Songs playing in my room and birds singing outside it, as heard by a phone on my desk.">
+<meta property="og:url" content="https://cv.aymn.me/room/">
+<meta property="og:image" content="https://cv.aymn.me/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@AymanMakroo">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+<style>
+@font-face { font-family: 'Basique Pro'; src: url('../Fonts/Basique.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'Mark Pro'; src: url('../Fonts/MarkPro-Book.woff') format('woff'); font-display: swap; }
+:root { --bg: #120e0c; --primary: #4d6fe0; --secondary: #a9bdf5; --ink: #2f4aa8; --muted: #8f8780; --line: #2a2420; --card: #1a1512; }
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; color: #fff; font: 1rem/1.6 'Mark Pro', system-ui, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(at 9% 87%, hsla(226, 70%, 59%, .32) 0, transparent 52%),
+    radial-gradient(at 68% 0%, hsla(224, 79%, 81%, .16) 0, transparent 46%),
+    radial-gradient(at 0% 8%, hsla(226, 51%, 29%, .38) 0, transparent 48%),
+    radial-gradient(at 92% 60%, hsla(226, 62%, 48%, .18) 0, transparent 50%);
+  background-attachment: fixed;
+}
+a { color: var(--secondary); text-decoration: none; }
+a:hover { color: #fff; }
+main { max-width: 68rem; margin: 0 auto; padding: 5rem 1.5rem 3rem; }
+.hello { font-size: 1.2rem; margin: 0; color: #fff; }
+h1 { font: 400 clamp(3.2rem, 8vw, 5.5rem)/1.02 'Basique Pro', sans-serif; letter-spacing: -.02em; word-spacing: .12em; margin: .2rem 0 1rem; }
+.dot { color: var(--primary); }
+.lead { font-size: 1.15rem; max-width: 40rem; color: #d9d3ce; margin: 0 0 2.5rem; }
+h2 { font: 400 1.7rem/1.2 'Basique Pro', sans-serif; letter-spacing: -.012em; margin: 0 0 1.2rem; }
+.label { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); margin: 0 0 .6rem; }
+.muted { color: var(--muted); }
+
+/* live: what is on right now */
+#live { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); margin-bottom: 3rem; }
+#live:empty { display: none; }
+.now { display: flex; gap: 1.2rem; align-items: center; padding: 1.2rem; border-radius: 1.2rem;
+  background: rgba(77, 111, 224, .1); border: 1px solid rgba(169, 189, 245, .22); backdrop-filter: blur(6px); }
+.now img, .now .ph { width: 6.5rem; height: 6.5rem; border-radius: .8rem; object-fit: cover; flex: none; background: var(--card); }
+.now .t { font: 400 1.45rem/1.2 'Basique Pro', sans-serif; margin: .1rem 0; }
+.eq { display: inline-flex; gap: 3px; align-items: flex-end; height: .8rem; margin-right: .45rem; vertical-align: -1px; }
+.eq i { width: 3px; background: var(--secondary); border-radius: 2px; animation: eq 1s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -.35s; } .eq i:nth-child(3) { animation-delay: -.7s; } .eq i:nth-child(4) { animation-delay: -.2s; }
+@keyframes eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+
+/* numbers */
+#stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1px; background: var(--line);
+  border: 1px solid var(--line); border-radius: 1.2rem; overflow: hidden; margin-bottom: 3.5rem; }
+#stats > div { background: rgba(18, 14, 12, .85); padding: 1.1rem 1.3rem; }
+#stats b { display: block; font: 400 2.1rem/1.1 'Basique Pro', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#stats .small b { font-size: 1.25rem; line-height: 1.6; }
+
+.cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; }
+@media (max-width: 52rem) { .cols { grid-template-columns: 1fr; } main { padding-top: 3.5rem; } }
+
+/* songs */
+.day { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 1.6rem 0 .5rem; }
+.day:first-child { margin-top: 0; }
+.song { display: flex; gap: .9rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.song img, .song .ph { width: 3rem; height: 3rem; border-radius: .45rem; object-fit: cover; flex: none; background: var(--card); }
+.song .t { margin: 0; line-height: 1.3; }
+.song .a { margin: 0; font-size: .9rem; color: var(--muted); line-height: 1.3; }
+.song time { margin-left: auto; font-size: .85rem; color: var(--muted); white-space: nowrap; padding-left: .8rem; }
+
+/* birds */
+.bird { display: flex; gap: 1rem; align-items: center; padding: .8rem; border-radius: 1rem; background: var(--card);
+  border: 1px solid var(--line); margin-bottom: .7rem; transition: border-color .2s; }
+.bird:hover { border-color: rgba(169, 189, 245, .35); }
+.bird img, .bird .ph { width: 4.2rem; height: 4.2rem; border-radius: .7rem; object-fit: cover; flex: none; background: #241d19; }
+.bird .t { margin: 0; font: 400 1.15rem/1.25 'Basique Pro', sans-serif; }
+.bird .a { margin: .15rem 0 0; font-size: .88rem; color: var(--muted); }
+.pill { display: inline-block; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; padding: .1rem .5rem;
+  border-radius: 1rem; margin-left: .4rem; vertical-align: 2px; border: 1px solid currentColor; }
+.common { color: #8f8780; } .uncommon { color: var(--secondary); } .rare { color: #f5b942; } .very-rare { color: #ff6b6b; }
+
+button.more { font: inherit; color: var(--secondary); background: none; border: 1px solid rgba(169, 189, 245, .3);
+  border-radius: 2rem; padding: .45rem 1.2rem; margin-top: 1.2rem; cursor: pointer; }
+button.more:hover { color: #fff; border-color: #fff; }
+footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.empty { color: var(--muted); }
+.back { display: inline-block; margin-bottom: 2.5rem; font-size: .95rem; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← cv.aymn.me</a>
+  <p class="hello">listening from my desk 🎧</p>
+  <h1>heard around me<span class="dot">.</span></h1>
+  <p class="lead">A phone on my desk listens to the room. It names the songs that play in here and the birds
+    singing outside the window, and every one of them lands on this page.</p>
+
+  <section id="live"></section>
+  <section id="stats"></section>
+
+  <div class="cols">
+    <section>
+      <p class="label">in the room</p>
+      <h2>Songs</h2>
+      <div id="songs"><p class="empty">Listening…</p></div>
+    </section>
+    <section>
+      <p class="label">outside the window</p>
+      <h2>Birds</h2>
+      <div id="birds"><p class="empty">Listening…</p></div>
+    </section>
+  </div>
+
+  <footer>
+    <span>Songs named by Shazam, birds by BirdNET, both running on an old phone.</span>
+    <a href="../">Ayman Makroo ↗</a>
+  </footer>
+</main>
+<script>
+const API = new URLSearchParams(location.search).get('api') || 'https://room.aymn-me.workers.dev';  // ?api= to try another log
+const LIVE_SONG_MS = 8 * 60e3, LIVE_BIRD_MS = 10 * 60e3;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const ago = ms => {
+  const s = (Date.now() - ms) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  return `${Math.floor(s / 86400)} d ago`;
+};
+const clock = ms => new Date(ms).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+const dayName = ms => {
+  const d = new Date(ms), today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
+  return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString([], {weekday: 'long', day: 'numeric', month: 'short'});
+};
+// BirdNET's estimate of how likely the species is here this week, as on the desk ticker.
+const rarity = l => l < 0 ? null : l >= .5 ? 'common' : l >= .25 ? 'uncommon' : l >= .1 ? 'rare' : 'very rare';
+
+// Covers (iTunes) and bird photos (Wikipedia), looked up once each and kept for next visit.
+const pics = JSON.parse(localStorage.pics || '{}');
+async function pic(key, url, pick) {
+  if (key in pics) return pics[key];
+  let src = '';
+  try { src = pick(await (await fetch(url)).json()) || ''; } catch {}
+  if (src) { pics[key] = src; localStorage.pics = JSON.stringify(pics); }  // misses are tried again next visit
+  return src;
+}
+const cover = s => pic('s:' + s.title + '|' + s.artist,
+  `https://itunes.apple.com/search?entity=song&limit=1&term=${encodeURIComponent(s.title.replace(/\s*[([].*?[)\]]/g, '') + ' ' + s.artist.split(/[,&]/)[0])}`,
+  j => j.results?.[0]?.artworkUrl100?.replace('100x100', '300x300'));
+const photo = name => pic('b:' + name, `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name.replace(/ /g, '_'))}`,
+  j => j.thumbnail?.source);
+// Images fill in after the list is drawn: <img data-pic="..."> gets its src once the lookup returns.
+function fillPics(root) {
+  root.querySelectorAll('[data-song]').forEach(async el => {
+    const src = await cover(JSON.parse(el.dataset.song)); if (src) el.outerHTML = `<img src="${esc(src)}" alt="" loading="lazy">`;
+  });
+  root.querySelectorAll('[data-bird]').forEach(async el => {
+    const src = await photo(el.dataset.bird); if (src) el.outerHTML = `<img src="${esc(src)}" alt="" loading="lazy">`;
+  });
+}
+const songPh = s => `<div class="ph" data-song="${esc(JSON.stringify({title: s.title, artist: s.artist}))}"></div>`;
+const birdPh = n => `<div class="ph" data-bird="${esc(n)}"></div>`;
+const eq = '<span class="eq"><i></i><i></i><i></i><i></i></span>';
+
+let shown = 40;
+function draw(log) {
+  const songs = log.filter(e => e.type === 'song').reverse(), heard = log.filter(e => e.type === 'bird');
+  const now = Date.now();
+
+  // Birds by species: how often, when last, first time.
+  const byBird = {};
+  for (const b of heard) {
+    const s = byBird[b.name] ??= {name: b.name, n: 0, first: b.at, likely: b.likely};
+    s.n++; s.last = b.at; s.likely = b.likely;
+  }
+  const birds = Object.values(byBird).sort((a, b) => b.last - a.last);
+  const plays = {};
+  for (const s of songs) plays[s.title + ' — ' + s.artist] = (plays[s.title + ' — ' + s.artist] || 0) + 1;
+  const topSong = Object.entries(plays).sort((a, b) => b[1] - a[1])[0];
+  const topBird = [...birds].sort((a, b) => b.n - a.n)[0];
+
+  let live = '';
+  const s = songs[0];
+  if (s && now - s.at < LIVE_SONG_MS) live += `<div class="now">${songPh(s)}<div><p class="label">${eq}playing in my room</p>
+    <p class="t">${esc(s.title)}</p><p class="muted" style="margin:0">${esc(s.artist)}</p></div></div>`;
+  const b = birds[0];
+  if (b && now - b.last < LIVE_BIRD_MS) live += `<div class="now">${birdPh(b.name)}<div><p class="label">${eq}singing outside</p>
+    <p class="t">${esc(b.name)}</p><p class="muted" style="margin:0">heard ${ago(b.last)}</p></div></div>`;
+  document.getElementById('live').innerHTML = live;
+
+  document.getElementById('stats').innerHTML = `
+    <div><span class="muted">songs heard</span><b>${songs.length}</b></div>
+    <div><span class="muted">kinds of birds</span><b>${birds.length}</b></div>
+    <div class="small"><span class="muted">played most</span><b title="${esc(topSong?.[0] || '')}">${esc(topSong ? topSong[0].split(' — ')[0] : '–')}</b></div>
+    <div class="small"><span class="muted">heard most</span><b>${esc(topBird?.name || '–')}</b></div>`;
+
+  let html = '', lastDay = '';
+  for (const s of songs.slice(0, shown)) {
+    const d = dayName(s.at);
+    if (d !== lastDay) { html += `<p class="day">${d}</p>`; lastDay = d; }
+    html += `<div class="song">${songPh(s)}<div><p class="t">${esc(s.title)}</p><p class="a">${esc(s.artist)}</p></div><time>${clock(s.at)}</time></div>`;
+  }
+  if (songs.length > shown) html += '<button class="more" onclick="shown += 40; draw(window.log)">Show more</button>';
+  document.getElementById('songs').innerHTML = html || '<p class="empty">Nothing yet. The room is quiet.</p>';
+
+  document.getElementById('birds').innerHTML = birds.map(b => {
+    const r = rarity(b.likely);
+    return `<div class="bird">${birdPh(b.name)}<div><p class="t">${esc(b.name)}${r ? `<span class="pill ${r.replace(' ', '-')}">${r}</span>` : ''}</p>
+      <p class="a">heard ${b.n === 1 ? 'once' : b.n + ' times'} · last ${ago(b.last)}</p></div></div>`;
+  }).join('') || '<p class="empty">No birds yet.</p>';
+
+  fillPics(document.body);
+}
+
+async function load() {
+  try { window.log = await (await fetch(API, {cache: 'no-store'})).json(); draw(window.log); } catch {}
+}
+load(); setInterval(load, 30e3);
+</script>
+</body>
+</html>
