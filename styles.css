@@ -2045,3 +2045,28 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
 #heard .heard-refresh{ color: #f6efe8; border-color: rgba(255, 244, 236, 0.22); }
 #heard .heard-refresh:hover{ color: #fff; border-color: var(--secondary); }
 @media (max-width: 700px){ #heard h2.display-2{ white-space: nowrap; font-size: clamp(1.9rem, 9.4vw, 2.7rem); } }
+/* Large screens: the wall's controls on the left, the board as a square on the right (6 tiles a row). */
+@media (min-width: 992px){
+    .wall-stage{
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+        grid-template-rows: auto auto auto 1fr;
+        grid-template-areas: "toolbar board" "picker board" "note board" "status board";
+        column-gap: 3rem;
+        align-items: start;
+    }
+    .wall-toolbar{ grid-area: toolbar; }
+    #wall-picker{ grid-area: picker; }
+    .wall-note{ grid-area: note; }
+    #wall-status{ grid-area: status; }
+    .wall-board{
+        --wall-cell: 4rem;
+        grid-area: board;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-auto-rows: max-content;
+        width: 100%;
+        aspect-ratio: 1;
+    }
+    .wall-board .wall-tile{ width: auto; height: auto; aspect-ratio: 1; }
+}
