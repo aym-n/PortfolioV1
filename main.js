@@ -1086,8 +1086,25 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     document.getElementById("np-artist").textContent = song.artist;
     const art = document.getElementById("np-art");
     if (song.art) art.src = API + song.art; else art.removeAttribute("src");
+    tune(song).then(function (t) { art.classList.toggle("explicit", !!(t && t.explicit)); });
     card.hidden = false;
     merge();
+  }
+  // The song on Apple Music and whether it is marked explicit, from the iTunes search; kept for next visit.
+  const tunes = JSON.parse(localStorage.getItem("tunes2") || "{}");
+  function tune(s) {
+    const key = s.title + "|" + s.artist;
+    if (tunes[key]) return Promise.resolve(tunes[key]);
+    const term = s.title.replace(/\s*[([].*?[)\]]/g, "") + " " + s.artist.split(/[,&]/)[0];
+    return fetch("https://itunes.apple.com/search?entity=song&limit=1&term=" + encodeURIComponent(term))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        const t = j.results && j.results[0];
+        if (!t) return null;
+        tunes[key] = { url: t.trackViewUrl, explicit: t.trackExplicitness !== "notExplicit" };
+        localStorage.setItem("tunes2", JSON.stringify(tunes));
+        return tunes[key];
+      }).catch(function () { return null; });
   }
   // The heard around me section: the latest song and the bird heard most recently.
   const esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
@@ -1098,8 +1115,9 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     return d.toDateString() === new Date().toDateString() ? time : d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + ", " + time;
   };
   const photos = {};  // bird name -> Wikipedia photo, looked up once per visit
-  const row = function (img, name, sub, at, bird) {
-    return '<li><a class="interactable" data-type="link" href="room/">' +
+  // A song opens on Apple Music, a bird on Wikipedia.
+  const row = function (img, name, sub, at, bird, href) {
+    return '<li><a class="interactable" data-type="link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' +
       (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="heard-ph"' + (bird ? ' data-bird="' + esc(bird) + '"' : "") + "></span>") +
       '<span class="heard-copy"><span class="heard-name">' + esc(name) + "</span><span>" + esc(sub) + "</span></span><small>" + when(at, !bird) + "</small></a></li>";
   };
@@ -1108,9 +1126,21 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     const last = {};
     log.forEach(function (e) { if (e.type === "bird") { delete last[e.name]; last[e.name] = e; } });
     const birds = Object.values(last).slice(-1);
-    songList.innerHTML = songs.map(function (s) { return row(s.art ? API + s.art : "", s.title, s.artist, s.at); }).join("") ||
-      '<li class="heard-empty">quiet so far.</li>';
-    birdList.innerHTML = birds.map(function (b) { return row(photos[b.name] || "", b.name, "singing outside", b.at, b.name); }).join("") ||
+    songList.innerHTML = songs.map(function (s) {
+      return row(s.art ? API + s.art : "", s.title, s.artist, s.at, "", "https://music.apple.com/us/search?term=" + encodeURIComponent(s.title + " " + s.artist));
+    }).join("") || '<li class="heard-empty">quiet so far.</li>';
+    songs.forEach(function (s) {
+      tune(s).then(function (t) {
+        const a = songList.querySelector("a");
+        if (!t || !a) return;
+        if (t.url) a.href = t.url;
+        const img = a.querySelector("img");
+        if (img) img.classList.toggle("explicit", t.explicit);
+      });
+    });
+    birdList.innerHTML = birds.map(function (b) {
+      return row(photos[b.name] || "", b.name, "singing outside", b.at, b.name, "https://en.wikipedia.org/wiki/" + encodeURIComponent(b.name.replace(/ /g, "_")));
+    }).join("") ||
       '<li class="heard-empty">no birds yet.</li>';
     birdList.querySelectorAll("[data-bird]").forEach(function (el) {
       const name = el.dataset.bird;

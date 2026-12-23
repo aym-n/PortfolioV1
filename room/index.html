@@ -30,33 +30,18 @@
 <meta property="og:image" content="https://cv.aymn.me/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@AymanMakroo">
+<link rel="preload" href="/Fonts/Basique.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/Fonts/MarkPro-Book.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/styles.min.css?v=np10">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <style>
-@font-face { font-family: 'Basique Pro'; src: url('../Fonts/Basique.woff') format('woff'); font-display: swap; }
-@font-face { font-family: 'Mark Pro'; src: url('../Fonts/MarkPro-Book.woff') format('woff'); font-display: swap; }
-:root { --bg: #120e0c; --primary: #4d6fe0; --secondary: #a9bdf5; --ink: #2f4aa8; --muted: #8f8780; --line: #2a2420; --card: #1a1512; }
-* { box-sizing: border-box; }
-html { background: var(--bg); }
-body {
-  margin: 0; min-height: 100vh; color: #fff; font: 1rem/1.6 'Mark Pro', system-ui, sans-serif;
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(at 9% 87%, hsla(226, 70%, 59%, .32) 0, transparent 52%),
-    radial-gradient(at 68% 0%, hsla(224, 79%, 81%, .16) 0, transparent 46%),
-    radial-gradient(at 0% 8%, hsla(226, 51%, 29%, .38) 0, transparent 48%),
-    radial-gradient(at 92% 60%, hsla(226, 62%, 48%, .18) 0, transparent 50%);
-  background-attachment: fixed;
-}
-a { color: var(--secondary); text-decoration: none; }
-a:hover { color: #fff; }
-main { max-width: 68rem; margin: 0 auto; padding: 5rem 1.5rem 3rem; }
-.hello { font-size: 1.2rem; margin: 0; color: #fff; }
-h1 { font: 400 clamp(3.2rem, 8vw, 5.5rem)/1.02 'Basique Pro', sans-serif; letter-spacing: -.02em; word-spacing: .12em; margin: .2rem 0 1rem; }
-.dot { color: var(--primary); }
-.lead { font-size: 1.15rem; max-width: 40rem; color: #d9d3ce; margin: 0 0 2.5rem; }
-h2 { font: 400 1.7rem/1.2 'Basique Pro', sans-serif; letter-spacing: -.012em; margin: 0 0 1.2rem; }
-.label { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); margin: 0 0 .6rem; }
-.muted { color: var(--muted); }
+/* The frame (back link, title, footer, cursor) comes from the site's project pages; these style the lists. */
+.room { --muted: #a59d96; --line: rgba(255, 244, 236, .12); --card: rgba(255, 244, 236, .04); font-family: 'Mark Pro', sans-serif; }
+.room .project-lead { max-width: 42rem; margin-bottom: 2.5rem; }
+.room h2 { margin: 0 0 .8rem; }
+.room .label { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary) !important; margin: 0 0 .6rem; line-height: 1.4; }
+.room .muted, .room p.muted, .room .song .a, .room .bird .a, .room .day, .room .empty { color: var(--muted) !important; }
+.room .note { font-size: .92rem; color: var(--muted) !important; margin-top: 3rem; }
 
 /* live: what is on right now */
 #live { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); margin-bottom: 3rem; }
@@ -77,25 +62,25 @@ h2 { font: 400 1.7rem/1.2 'Basique Pro', sans-serif; letter-spacing: -.012em; ma
 #stats b { display: block; font: 400 2.1rem/1.1 'Basique Pro', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #stats .small b { font-size: 1.25rem; line-height: 1.6; }
 
-.cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; }
-@media (max-width: 52rem) { .cols { grid-template-columns: 1fr; } main { padding-top: 3.5rem; } }
+.room .cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; }
+@media (max-width: 52rem) { .room .cols { grid-template-columns: 1fr; } }
 
 /* songs */
-.day { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 1.6rem 0 .5rem; }
-.day:first-child { margin-top: 0; }
+.room .day { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 1.6rem 0 .5rem; }
+.room .day:first-child { margin-top: 0; }
 .song { display: flex; gap: .9rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line); }
 .song img, .song .ph { width: 3rem; height: 3rem; border-radius: .45rem; object-fit: cover; flex: none; background: var(--card); }
-.song .t { margin: 0; line-height: 1.3; }
-.song .a { margin: 0; font-size: .9rem; color: var(--muted); line-height: 1.3; }
+.room .song .t { margin: 0; line-height: 1.3; font-size: 1rem; }
+.room .song .a { margin: 0; font-size: .9rem; line-height: 1.3; }
 .song time { margin-left: auto; font-size: .85rem; color: var(--muted); white-space: nowrap; padding-left: .8rem; }
 
 /* birds */
-.bird { display: flex; gap: 1rem; align-items: center; padding: .8rem; border-radius: 1rem; background: var(--card);
+.room .bird { color: inherit; display: flex; gap: 1rem; align-items: center; padding: .8rem; border-radius: 1rem; background: var(--card);
   border: 1px solid var(--line); margin-bottom: .7rem; transition: border-color .2s; }
 .bird:hover { border-color: rgba(169, 189, 245, .35); }
 .bird img, .bird .ph { width: 4.2rem; height: 4.2rem; border-radius: .7rem; object-fit: cover; flex: none; background: #241d19; }
 .bird .t { margin: 0; font: 400 1.15rem/1.25 'Basique Pro', sans-serif; }
-.bird .a { margin: .15rem 0 0; font-size: .88rem; color: var(--muted); }
+.room .bird .a { margin: .15rem 0 0; font-size: .88rem; }
 .pill { display: inline-block; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; padding: .1rem .5rem;
   border-radius: 1rem; margin-left: .4rem; vertical-align: 2px; border: 1px solid currentColor; }
 .common { color: #8f8780; } .uncommon { color: var(--secondary); } .rare { color: #f5b942; } .very-rare { color: #ff6b6b; }
@@ -103,18 +88,38 @@ h2 { font: 400 1.7rem/1.2 'Basique Pro', sans-serif; letter-spacing: -.012em; ma
 button.more { font: inherit; color: var(--secondary); background: none; border: 1px solid rgba(169, 189, 245, .3);
   border-radius: 2rem; padding: .45rem 1.2rem; margin-top: 1.2rem; cursor: pointer; }
 button.more:hover { color: #fff; border-color: #fff; }
-footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem;
-  display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
-.empty { color: var(--muted); }
-.back { display: inline-block; margin-bottom: 2.5rem; font-size: .95rem; }
+/* sort and filter chips above each list */
+.tools { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.1rem; }
+.tools button { font: .82rem 'Mark Pro', sans-serif; color: var(--muted); background: none; border: 1px solid var(--line);
+  border-radius: 2rem; padding: .25rem .8rem; cursor: pointer; }
+.tools button:hover { color: #fff; border-color: rgba(169, 189, 245, .4); }
+.tools button.on { color: #fff; border-color: var(--secondary); background: rgba(77, 111, 224, .18); }
+.tools .gap { width: .6rem; }
+/* explicit covers stay blurred until hovered */
+img.explicit { filter: blur(7px); clip-path: inset(0 round .45rem); transition: filter .3s ease; }
+img.explicit:hover, .now:hover img.explicit, .song:hover img.explicit { filter: none; }
 </style>
 </head>
-<body>
-<main>
-  <a class="back" href="../">← cv.aymn.me</a>
-  <p class="hello">listening from my desk 🎧</p>
+<body class="project-page">
+  <div class="util-bar" role="toolbar" aria-label="utilities">
+    <a class="util-resume interactable" data-type="link" href="/Ayman-Makroo-Resume.pdf" download="Ayman-Makroo-Resume.pdf" aria-label="Download my resume">
+      <i class="fa fa-download" aria-hidden="true"></i>
+      <span>resume</span>
+    </a>
+    <a class="util-icon interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><i class="fa fa-linkedin" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="link" href="https://github.com/aym-n" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><i class="fa fa-github" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="link" href="https://aymn.me/" aria-label="Blog" target="_blank" rel="noopener noreferrer"><i class="fa fa-rss" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="email" href="mailto:ajm8982@gmail.com" aria-label="Email"><i class="fa fa-envelope" aria-hidden="true"></i></a>
+  </div>
+  <div id="cursor"></div>
+  <div id="trailer" class="d-flex align-items-center justify-content-center">
+    <i id="trailer-icon"></i>
+  </div>
+<main class="project-shell room">
+  <a class="project-back interactable" data-type="link" href="/"><span class="project-back-arrow" aria-hidden="true">←</span> back</a>
+  <p class="project-kicker">listening from my desk 🎧</p>
   <h1>heard around me<span class="dot">.</span></h1>
-  <p class="lead">A phone on my desk listens to the room. It names the songs that play in here and the birds
+  <p class="project-lead">A phone on my desk listens to the room. It names the songs that play in here and the birds
     singing outside the window, and every one of them lands on this page.</p>
 
   <section id="live"></section>
@@ -124,20 +129,36 @@ footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line
     <section>
       <p class="label">in the room</p>
       <h2>Songs</h2>
+      <div class="tools" data-k="songSort"><button class="on" data-v="time">latest</button><button data-v="az">a–z</button></div>
       <div id="songs"><p class="empty">Listening…</p></div>
     </section>
     <section>
       <p class="label">outside the window</p>
       <h2>Birds</h2>
+      <div class="tools"><span data-k="birdSort" style="display:contents"><button class="on" data-v="time">latest</button><button data-v="az">a–z</button></span><span class="gap"></span><span data-k="birdRarity" style="display:contents"><button class="on" data-v="">all</button><button data-v="common">common</button><button data-v="uncommon">uncommon</button><button data-v="rare">rare</button><button data-v="very rare">very rare</button></span></div>
       <div id="birds"><p class="empty">Listening…</p></div>
     </section>
   </div>
 
-  <footer>
-    <span>Songs named by Shazam, birds by BirdNET, both running on an old phone.</span>
-    <a href="../">Ayman Makroo ↗</a>
-  </footer>
+  <p class="note">Songs named by Shazam, birds by BirdNET, both running on an old phone.</p>
 </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner container">
+      <div>
+        <p class="site-footer-name">ayman makroo<span class="dot">.</span></p>
+        <p class="site-footer-line font-mark">from kashmir, building in bangalore</p>
+      </div>
+      <nav class="site-footer-links" aria-label="footer">
+        <a class="interactable" data-type="link" href="/#projects">work</a>
+        <a class="interactable" data-type="link" href="/#writing">writing</a>
+        <a class="interactable" data-type="link" href="https://aymn.me/" target="_blank" rel="noopener noreferrer">blog</a>
+        <a class="interactable" data-type="link" href="https://github.com/aym-n" target="_blank" rel="noopener noreferrer">github</a>
+        <a class="interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" target="_blank" rel="noopener noreferrer">linkedin</a>
+      </nav>
+      <p class="site-footer-meta font-mark">aymn.me · 2026</p>
+    </div>
+  </footer>
+<script src="/main.min.js?v=np10"></script>
 <script>
 const API = new URLSearchParams(location.search).get('api') || 'https://room.aymn-me.workers.dev';  // ?api= to try another log
 const LIVE_SONG_MS = 8 * 60e3, LIVE_BIRD_MS = 10 * 60e3;
@@ -181,6 +202,35 @@ function fillPics(root) {
     const src = await photo(el.dataset.bird); if (src) el.outerHTML = `<img src="${esc(src)}" alt="" loading="lazy">`;
   });
 }
+// Whether a song is marked explicit (iTunes search, shared with the homepage's cache); its cover gets blurred.
+const tunes = JSON.parse(localStorage.tunes2 || '{}');
+async function tune(s) {
+  const key = s.title + '|' + s.artist;
+  if (tunes[key]) return tunes[key];
+  try {
+    const term = s.title.replace(/\s*[([].*?[)\]]/g, '') + ' ' + s.artist.split(/[,&]/)[0];
+    const t = (await (await fetch(`https://itunes.apple.com/search?entity=song&limit=1&term=${encodeURIComponent(term)}`)).json()).results?.[0];
+    if (!t) return null;
+    tunes[key] = {url: t.trackViewUrl, explicit: t.trackExplicitness !== 'notExplicit'};
+    localStorage.tunes2 = JSON.stringify(tunes);
+    return tunes[key];
+  } catch { return null; }
+}
+function blurExplicit(root) {
+  root.querySelectorAll('[data-tune]').forEach(async el => {
+    const t = await tune(JSON.parse(el.dataset.tune));
+    if (t?.explicit) el.querySelector('img')?.classList.add('explicit');
+  });
+}
+const tuneAttr = s => ` data-tune="${esc(JSON.stringify({title: s.title, artist: s.artist}))}"`;
+const wiki = n => 'https://en.wikipedia.org/wiki/' + encodeURIComponent(n.replace(/ /g, '_'));
+const view = {songSort: 'time', birdSort: 'time', birdRarity: ''};
+document.querySelectorAll('[data-k]').forEach(group => group.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  view[group.dataset.k] = b.dataset.v;
+  group.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  draw(window.log);
+}));
 // The cover the ticker showed (sent by the phone); older entries without one fall back to an iTunes search.
 const songPh = s => s.art ? `<img src="${esc(API + s.art)}" alt="" loading="lazy">`
   : `<div class="ph" data-song="${esc(JSON.stringify({title: s.title, artist: s.artist}))}"></div>`;
@@ -206,11 +256,11 @@ function draw(log) {
 
   let live = '';
   const s = songs[0];
-  if (s && now - s.at < LIVE_SONG_MS) live += `<div class="now">${songPh(s)}<div><p class="label">${eq}playing in my room</p>
+  if (s && now - s.at < LIVE_SONG_MS) live += `<div class="now"${tuneAttr(s)}>${songPh(s)}<div><p class="label">${eq}playing in my room</p>
     <p class="t">${esc(s.title)}</p><p class="muted" style="margin:0">${esc(s.artist)}</p></div></div>`;
   const b = birds[0];
-  if (b && now - b.last < LIVE_BIRD_MS) live += `<div class="now">${birdPh(b.name)}<div><p class="label">${eq}singing outside</p>
-    <p class="t">${esc(b.name)}</p><p class="muted" style="margin:0">heard ${ago(b.last)}</p></div></div>`;
+  if (b && now - b.last < LIVE_BIRD_MS) live += `<a class="now" href="${wiki(b.name)}" target="_blank" rel="noopener">${birdPh(b.name)}<div><p class="label">${eq}singing outside</p>
+    <p class="t">${esc(b.name)}</p><p class="muted" style="margin:0">heard ${ago(b.last)}</p></div></a>`;
   document.getElementById('live').innerHTML = live;
 
   document.getElementById('stats').innerHTML = `
@@ -220,21 +270,26 @@ function draw(log) {
     <div class="small"><span class="muted">heard most</span><b>${esc(topBird?.name || '–')}</b></div>`;
 
   let html = '', lastDay = '';
-  for (const s of songs.slice(0, shown)) {
-    const d = dayName(s.at);
+  const az = view.songSort === 'az';
+  const list = az ? [...songs].sort((a, b) => a.title.localeCompare(b.title)) : songs;
+  for (const s of list.slice(0, shown)) {
+    const d = az ? '' : dayName(s.at);  // a–z drops the day headings
     if (d !== lastDay) { html += `<p class="day">${d}</p>`; lastDay = d; }
-    html += `<div class="song">${songPh(s)}<div><p class="t">${esc(s.title)}</p><p class="a">${esc(s.artist)}</p></div><time>${clock(s.at)}</time></div>`;
+    html += `<div class="song"${tuneAttr(s)}>${songPh(s)}<div><p class="t">${esc(s.title)}</p><p class="a">${esc(s.artist)}</p></div><time>${az ? dayName(s.at) + ', ' + clock(s.at) : clock(s.at)}</time></div>`;
   }
   if (songs.length > shown) html += '<button class="more" onclick="shown += 40; draw(window.log)">Show more</button>';
   document.getElementById('songs').innerHTML = html || '<p class="empty">Nothing yet. The room is quiet.</p>';
 
-  document.getElementById('birds').innerHTML = birds.map(b => {
+  const shownBirds = birds.filter(b => !view.birdRarity || rarity(b.likely) === view.birdRarity);
+  if (view.birdSort === 'az') shownBirds.sort((a, b) => a.name.localeCompare(b.name));
+  document.getElementById('birds').innerHTML = shownBirds.map(b => {
     const r = rarity(b.likely);
-    return `<div class="bird">${birdPh(b.name)}<div><p class="t">${esc(b.name)}${r ? `<span class="pill ${r.replace(' ', '-')}">${r}</span>` : ''}</p>
-      <p class="a">heard ${b.n === 1 ? 'once' : b.n + ' times'} · last ${ago(b.last)}</p></div></div>`;
-  }).join('') || '<p class="empty">No birds yet.</p>';
+    return `<a class="bird" href="${wiki(b.name)}" target="_blank" rel="noopener">${birdPh(b.name)}<div><p class="t">${esc(b.name)}${r ? `<span class="pill ${r.replace(' ', '-')}">${r}</span>` : ''}</p>
+      <p class="a">heard ${b.n === 1 ? 'once' : b.n + ' times'} · last ${ago(b.last)}</p></div></a>`;
+  }).join('') || `<p class="empty">${birds.length ? 'None of that kind yet.' : 'No birds yet.'}</p>`;
 
   fillPics(document.body);
+  blurExplicit(document.body);
 }
 
 async function load() {

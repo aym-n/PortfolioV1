@@ -2045,22 +2045,27 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
 #heard .heard-refresh{ color: #f6efe8; border-color: rgba(255, 244, 236, 0.22); }
 #heard .heard-refresh:hover{ color: #fff; border-color: var(--secondary); }
 @media (max-width: 700px){ #heard h2.display-2{ white-space: nowrap; font-size: clamp(1.9rem, 9.4vw, 2.7rem); } }
-/* Large screens: the wall's controls on the left, the board as a square on the right (6 tiles a row). */
+/* Large screens: the wall's title and controls on the left, the board as a square on the right,
+   starting level with the title and slanted with the section (the controls stay straight). */
 @media (min-width: 992px){
-    .wall-stage{
+    .wall-wrap{
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
-        grid-template-rows: auto auto auto 1fr;
-        grid-template-areas: "toolbar board" "picker board" "note board" "status board";
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+        grid-template-rows: auto auto auto auto auto 1fr;
+        grid-template-areas: "title board" "sub board" "toolbar board" "picker board" "note board" "status board";
         column-gap: 3rem;
         align-items: start;
     }
+    .wall-wrap > h2:first-child{ grid-area: title; }
+    .wall-wrap > h2:nth-child(2){ grid-area: sub; }
+    .wall-wrap .wall-stage{ display: contents; }
     .wall-toolbar{ grid-area: toolbar; }
     #wall-picker{ grid-area: picker; }
     .wall-note{ grid-area: note; }
     #wall-status{ grid-area: status; }
+    .wall-toolbar, #wall-picker, .wall-note, #wall-status{ transform: skewY(3deg); transform-origin: 0; }
     .wall-board{
-        --wall-cell: 4rem;
+        --wall-cell: 4.5rem;
         grid-area: board;
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2069,4 +2074,18 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
         aspect-ratio: 1;
     }
     .wall-board .wall-tile{ width: auto; height: auto; aspect-ratio: 1; }
+    /* The slanted divider rises to the right, so it needs more room under the refresh button. */
+    #wall > #heard{ padding-bottom: calc(1.6rem + 4.5vw); }
 }
+/* heard around me: names underline on hover; explicit covers stay blurred until hovered. */
+.heard-list .heard-name{ background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s ease; }
+.heard-list a:hover .heard-name,
+.heard-list a:focus-visible .heard-name{ background-size: 100% 1px; }
+img.explicit{ filter: blur(7px); clip-path: inset(0 round 0.5rem); transition: filter 0.3s ease; }
+a:hover img.explicit,
+a:focus-visible img.explicit{ filter: none; }
+/* "everything it has heard": small sound bars play in front of it on hover. */
+.heard-actions .heard-eq{ width: 0; margin-right: 0; opacity: 0; overflow: hidden; vertical-align: 1px; transition: width 0.25s ease, margin 0.25s ease, opacity 0.25s ease; }
+.heard-actions a:hover .heard-eq,
+.heard-actions a:focus-visible .heard-eq{ width: 10px; margin-right: 0.5rem; opacity: 1; }
+#heard .heard-actions .heard-eq i{ background: var(--secondary); }
