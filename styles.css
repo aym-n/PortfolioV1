@@ -2027,7 +2027,8 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
 .heard-list li a > *{ transition: opacity 0.35s ease 0.4s; }
 .heard-list.awaiting li a > *{ opacity: 0; transition: opacity 0.2s ease; }
 /* heard around me sits in the dark skewed section above the emoji wall. */
-#wall > #heard{ margin-bottom: 4.5rem; }
+#wall{ padding-top: 2.6rem; }
+#wall > #heard{ margin-bottom: 3.2rem; padding-bottom: 4rem; border-bottom: 1px solid rgba(255, 244, 236, 0.16); }
 #heard .heard-stage{ width: 100%; }
 #heard .writing-list{ border-top-color: rgba(255, 244, 236, 0.14); }
 #heard .writing-list li a{ color: #f6efe8 !important; border-bottom-color: rgba(255, 244, 236, 0.14); }
