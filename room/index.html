@@ -30,18 +30,49 @@
 <meta property="og:image" content="https://cv.aymn.me/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@AymanMakroo">
-<link rel="preload" href="/Fonts/Basique.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="/Fonts/MarkPro-Book.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/styles.min.css?v=np10">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <style>
-/* The frame (back link, title, footer, cursor) comes from the site's project pages; these style the lists. */
-.room { --muted: #a59d96; --line: rgba(255, 244, 236, .12); --card: rgba(255, 244, 236, .04); font-family: 'Mark Pro', sans-serif; }
-.room .project-lead { max-width: 42rem; margin-bottom: 2.5rem; }
-.room h2 { margin: 0 0 .8rem; }
-.room .label { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary) !important; margin: 0 0 .6rem; line-height: 1.4; }
-.room .muted, .room p.muted, .room .song .a, .room .bird .a, .room .day, .room .empty { color: var(--muted) !important; }
-.room .note { font-size: .92rem; color: var(--muted) !important; margin-top: 3rem; }
+@font-face { font-family: 'Basique Pro'; src: url('../Fonts/Basique.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'Mark Pro'; src: url('../Fonts/MarkPro-Book.woff') format('woff'); font-display: swap; }
+:root { --bg: #120e0c; --primary: #4d6fe0; --secondary: #a9bdf5; --ink: #2f4aa8; --muted: #8f8780; --line: #2a2420; --card: #1a1512; }
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; color: #fff; font: 1rem/1.6 'Mark Pro', system-ui, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(at 9% 87%, hsla(226, 70%, 59%, .32) 0, transparent 52%),
+    radial-gradient(at 68% 0%, hsla(224, 79%, 81%, .16) 0, transparent 46%),
+    radial-gradient(at 0% 8%, hsla(226, 51%, 29%, .38) 0, transparent 48%),
+    radial-gradient(at 92% 60%, hsla(226, 62%, 48%, .18) 0, transparent 50%);
+  background-attachment: fixed;
+}
+a { color: var(--secondary); text-decoration: none; }
+a:hover { color: #fff; }
+main { max-width: 68rem; margin: 0 auto; padding: 5rem 1.5rem 3rem; }
+.hello { font-size: 1.2rem; margin: 0; color: #fff; }
+h1 { font: 400 clamp(3.2rem, 8vw, 5.5rem)/1.02 'Basique Pro', sans-serif; letter-spacing: -.02em; word-spacing: .12em; margin: .2rem 0 1rem; }
+.dot { color: var(--primary); }
+.lead { font-size: 1.15rem; max-width: 40rem; color: #d9d3ce; margin: 0 0 2.5rem; }
+h2 { font: 400 1.7rem/1.2 'Basique Pro', sans-serif; letter-spacing: -.012em; margin: 0 0 1.2rem; }
+.label { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); margin: 0 0 .6rem; }
+.muted { color: var(--muted); }
+
+.room .note { font-size: .92rem; color: var(--muted); margin-top: 3rem; }
+.room .back { display: inline-block; margin-bottom: 2.5rem; font-size: .95rem; }
+a.song { color: inherit; }
+a.song:hover .t { text-decoration: underline; text-underline-offset: .18em; }
+/* the site's footer, as on the homepage */
+.site-footer { margin-top: 3rem; background: #120f0d; color: #f6efe8; border-top: 3px solid var(--primary); }
+.site-footer-inner { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 1.2rem 2rem; align-items: end;
+  max-width: 68rem; margin: 0 auto; padding: 2.8rem 1.5rem 3rem; }
+.site-footer p { margin: 0; }
+.site-footer-name { padding: .15rem .55rem .2rem 0; font: 400 2rem/1.08 'Basique Pro', sans-serif; letter-spacing: -.02em; word-spacing: .12em; }
+.site-footer-line, .site-footer-meta { margin-top: .7rem !important; color: #cbb8ad; }
+.site-footer-links { display: flex; flex-wrap: wrap; gap: .7rem 1.1rem; }
+.site-footer-links a { color: #f6efe8; }
+.site-footer-links a:hover { color: var(--secondary); }
+@media (max-width: 52rem) { .site-footer-inner { grid-template-columns: 1fr; align-items: start; } }
 
 /* live: what is on right now */
 #live { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); margin-bottom: 3rem; }
@@ -100,26 +131,12 @@ img.explicit { filter: blur(7px); clip-path: inset(0 round .45rem); transition: 
 img.explicit:hover, .now:hover img.explicit, .song:hover img.explicit { filter: none; }
 </style>
 </head>
-<body class="project-page">
-  <div class="util-bar" role="toolbar" aria-label="utilities">
-    <a class="util-resume interactable" data-type="link" href="/Ayman-Makroo-Resume.pdf" download="Ayman-Makroo-Resume.pdf" aria-label="Download my resume">
-      <i class="fa fa-download" aria-hidden="true"></i>
-      <span>resume</span>
-    </a>
-    <a class="util-icon interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><i class="fa fa-linkedin" aria-hidden="true"></i></a>
-    <a class="util-icon interactable" data-type="link" href="https://github.com/aym-n" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><i class="fa fa-github" aria-hidden="true"></i></a>
-    <a class="util-icon interactable" data-type="link" href="https://aymn.me/" aria-label="Blog" target="_blank" rel="noopener noreferrer"><i class="fa fa-rss" aria-hidden="true"></i></a>
-    <a class="util-icon interactable" data-type="email" href="mailto:ajm8982@gmail.com" aria-label="Email"><i class="fa fa-envelope" aria-hidden="true"></i></a>
-  </div>
-  <div id="cursor"></div>
-  <div id="trailer" class="d-flex align-items-center justify-content-center">
-    <i id="trailer-icon"></i>
-  </div>
-<main class="project-shell room">
-  <a class="project-back interactable" data-type="link" href="/"><span class="project-back-arrow" aria-hidden="true">←</span> back</a>
-  <p class="project-kicker">listening from my desk 🎧</p>
+<body>
+<main class="room">
+  <a class="back" href="../">← back</a>
+  <p class="hello">listening from my desk 🎧</p>
   <h1>heard around me<span class="dot">.</span></h1>
-  <p class="project-lead">A phone on my desk listens to the room. It names the songs that play in here and the birds
+  <p class="lead">A phone on my desk listens to the room. It names the songs that play in here and the birds
     singing outside the window, and every one of them lands on this page.</p>
 
   <section id="live"></section>
@@ -149,16 +166,16 @@ img.explicit:hover, .now:hover img.explicit, .song:hover img.explicit { filter: 
         <p class="site-footer-line font-mark">from kashmir, building in bangalore</p>
       </div>
       <nav class="site-footer-links" aria-label="footer">
-        <a class="interactable" data-type="link" href="/#projects">work</a>
-        <a class="interactable" data-type="link" href="/#writing">writing</a>
-        <a class="interactable" data-type="link" href="https://aymn.me/" target="_blank" rel="noopener noreferrer">blog</a>
-        <a class="interactable" data-type="link" href="https://github.com/aym-n" target="_blank" rel="noopener noreferrer">github</a>
-        <a class="interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" target="_blank" rel="noopener noreferrer">linkedin</a>
+        <a href="../#projects">work</a>
+        <a href="../#writing">writing</a>
+        <a href="https://aymn.me/" target="_blank" rel="noopener noreferrer">blog</a>
+        <a href="https://github.com/aym-n" target="_blank" rel="noopener noreferrer">github</a>
+        <a href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" target="_blank" rel="noopener noreferrer">linkedin</a>
       </nav>
       <p class="site-footer-meta font-mark">aymn.me · 2026</p>
     </div>
   </footer>
-<script src="/main.min.js?v=np10"></script>
+
 <script>
 const API = new URLSearchParams(location.search).get('api') || 'https://room.aymn-me.workers.dev';  // ?api= to try another log
 const LIVE_SONG_MS = 8 * 60e3, LIVE_BIRD_MS = 10 * 60e3;
@@ -220,9 +237,11 @@ function blurExplicit(root) {
   root.querySelectorAll('[data-tune]').forEach(async el => {
     const t = await tune(JSON.parse(el.dataset.tune));
     if (t?.explicit) el.querySelector('img')?.classList.add('explicit');
+    if (t?.url && el.matches('a')) el.href = t.url;
   });
 }
 const tuneAttr = s => ` data-tune="${esc(JSON.stringify({title: s.title, artist: s.artist}))}"`;
+const music = s => 'https://music.apple.com/us/search?term=' + encodeURIComponent(s.title + ' ' + s.artist);
 const wiki = n => 'https://en.wikipedia.org/wiki/' + encodeURIComponent(n.replace(/ /g, '_'));
 const view = {songSort: 'time', birdSort: 'time', birdRarity: ''};
 document.querySelectorAll('[data-k]').forEach(group => group.addEventListener('click', e => {
@@ -275,7 +294,7 @@ function draw(log) {
   for (const s of list.slice(0, shown)) {
     const d = az ? '' : dayName(s.at);  // a–z drops the day headings
     if (d !== lastDay) { html += `<p class="day">${d}</p>`; lastDay = d; }
-    html += `<div class="song"${tuneAttr(s)}>${songPh(s)}<div><p class="t">${esc(s.title)}</p><p class="a">${esc(s.artist)}</p></div><time>${az ? dayName(s.at) + ', ' + clock(s.at) : clock(s.at)}</time></div>`;
+    html += `<a class="song" href="${music(s)}" target="_blank" rel="noopener"${tuneAttr(s)}>${songPh(s)}<div><p class="t">${esc(s.title)}</p><p class="a">${esc(s.artist)}</p></div><time>${az ? dayName(s.at) + ', ' + clock(s.at) : clock(s.at)}</time></a>`;
   }
   if (songs.length > shown) html += '<button class="more" onclick="shown += 40; draw(window.log)">Show more</button>';
   document.getElementById('songs').innerHTML = html || '<p class="empty">Nothing yet. The room is quiet.</p>';
