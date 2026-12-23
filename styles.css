@@ -2028,7 +2028,7 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
 .heard-list.awaiting li a > *{ opacity: 0; transition: opacity 0.2s ease; }
 /* heard around me sits in the dark skewed section above the emoji wall. */
 #wall{ padding-top: 2.6rem; }
-#wall > #heard{ margin-bottom: 3.2rem; padding-bottom: 4rem; border-bottom: 1px solid rgba(255, 244, 236, 0.16); }
+#wall > #heard{ margin-bottom: 2.2rem; padding-bottom: 2.2rem; border-bottom: 1px solid rgba(255, 244, 236, 0.16); }
 #heard .heard-stage{ width: 100%; }
 #heard .writing-list{ border-top-color: rgba(255, 244, 236, 0.14); }
 #heard .writing-list li a{ color: #f6efe8 !important; border-bottom-color: rgba(255, 244, 236, 0.14); }
@@ -2075,8 +2075,6 @@ a:has(>.glow){filter:drop-shadow(0 0 19px #7B7B7B)}
         align-self: stretch;
     }
     .wall-board .wall-tile{ width: auto; height: auto; aspect-ratio: 1; }
-    /* The slanted divider rises to the right, so it needs more room under the refresh button. */
-    #wall > #heard{ padding-bottom: calc(1.6rem + 4.5vw); }
 }
 /* heard around me: names underline on hover; explicit covers stay blurred until hovered. */
 .heard-list .heard-name{ background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s ease; }

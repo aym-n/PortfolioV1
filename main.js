@@ -1216,3 +1216,23 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   check();
   setInterval(check, 30000);
 })();
+
+// The scrollbar takes the colour of the section beside it, so a dark section has no light strip down its right edge.
+(function () {
+  let queued = false;
+  const paint = function () {
+    queued = false;
+    let el = document.elementFromPoint(window.innerWidth - 40, window.innerHeight / 2), bg = "";
+    for (; el && el !== document.documentElement; el = el.parentElement) {
+      bg = getComputedStyle(el).backgroundColor;
+      if (bg && bg !== "transparent" && !/rgba\(.*, 0\)$/.test(bg)) break;
+      bg = "";
+    }
+    const dark = bg && bg.match(/\d+/g).slice(0, 3).reduce(function (a, b) { return a + +b; }, 0) < 384;
+    document.documentElement.style.scrollbarColor = bg ? (dark ? "#5b5550 " : "#b9b2ab ") + bg : "";
+  };
+  const queue = function () { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  queue();
+})();
