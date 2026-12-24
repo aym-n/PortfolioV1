@@ -1092,11 +1092,12 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   if (!card) return;
   const songList = document.getElementById("heard-songs"), birdList = document.getElementById("heard-birds");
   const API = "https://room.aymn-me.workers.dev", LIVE_MS = 5 * 60 * 1000;
-  let logged = null, playing = null;  // latest logged song; what the phone says is on right now (sent the moment it starts or stops)
+  let logged = null, playing = null, lastLog = null;  // latest logged song; what the phone says is on right now (sent the moment it starts or stops)
   async function check() {
     try {
       const log = await (await fetch(API, { cache: "no-store" })).json();
       logged = log.filter(function (e) { return e.type === "song"; }).pop();
+      lastLog = log;
       if (songList) showHeard(log);
     } catch (e) { return; }
     show();
@@ -1106,13 +1107,16 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     if (document.hidden) return;
     try { playing = await (await fetch(API + "/now", { cache: "no-store" })).json(); } catch (e) { return; }
     const k = JSON.stringify(playing);
-    if (k !== nowKey) { nowKey = k; show(); }
+    if (k !== nowKey) { nowKey = k; show(); if (songList && lastLog) showHeard(lastLog); }
   }
-  function show() {
-    // The phone's word wins once it has sent one; a title left over from over 20 min ago means the phone went quiet.
-    const song = playing && playing.at
+  // The phone's word wins once it has sent one; a title left over from over 20 min ago means the phone went quiet.
+  function current() {
+    return playing && playing.at
       ? (playing.title && Date.now() - playing.at < 20 * 60 * 1000 ? playing : null)
       : (logged && Date.now() - logged.at < LIVE_MS ? logged : null);
+  }
+  function show() {
+    const song = current();
     if (!song) { card.hidden = true; merge(); return; }
     document.getElementById("np-title").textContent = song.title;
     document.getElementById("np-artist").textContent = song.artist;
@@ -1163,12 +1167,13 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
       '<span class="heard-copy"><span class="heard-name">' + esc(name) + "</span><span>" + esc(sub) + "</span></span><small>" + when(at, !bird) + "</small></a></li>";
   };
   function showHeard(log) {
-    const songs = log.filter(function (e) { return e.type === "song"; }).slice(-1);
+    // The song on now, so the row matches the floating card; the phone logs a song about a minute after it starts.
+    const songs = current() ? [current()] : log.filter(function (e) { return e.type === "song"; }).slice(-1);
     const last = {};
     log.forEach(function (e) { if (e.type === "bird") { delete last[e.name]; last[e.name] = e; } });
     const birds = Object.values(last).slice(-1);
     songList.innerHTML = songs.map(function (s) {
-      return row(s.art ? API + s.art : "", s.title, s.artist, s.at, "", s.music || "https://music.apple.com/us/search?term=" + encodeURIComponent(s.title + " " + s.artist));
+      return row(s.art ? API + s.art : s.cover || "", s.title, s.artist, s.at, "", s.music || "https://music.apple.com/us/search?term=" + encodeURIComponent(s.title + " " + s.artist));
     }).join("") || '<li class="heard-empty">quiet so far.</li>';
     songs.forEach(function (s) {
       tune(s).then(function (t) {
