@@ -580,9 +580,8 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     });
   });
   const MAX_TILES = 80;
-  const STORE_KEY = "aymnEmojiWall4d8c1a72";
-  const READ_URL = "https://textdb.online/" + STORE_KEY;
-  const WRITE_URL = "https://textdb.online/update";
+  // The wall lives on the room server (it used to be on textdb.online, which stopped returning what it stored).
+  const WALL_URL = "https://room.aymn-me.workers.dev/wall";
   const LOCAL_KEY = "emoji-wall";
   const VISITOR_KEY = "emoji-wall-visitor";
 
@@ -882,7 +881,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   };
 
   const fetchRemote = async () => {
-    const response = await fetch(READ_URL + "?t=" + Date.now(), { cache: "no-store" });
+    const response = await fetch(WALL_URL, { cache: "no-store" });
     if (!response.ok) throw new Error("read failed");
     const text = (await response.text()).trim();
     if (!text) return [];
@@ -893,19 +892,14 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     }
   };
 
-  const writeRemote = async (next) => {
-    const body = new URLSearchParams({
-      key: STORE_KEY,
-      value: JSON.stringify({ v: 1, tiles: next })
-    });
-    const response = await fetch(WRITE_URL, {
+  // Adds this visitor's tile; the server keeps everyone else's.
+  const writeRemote = async (tile) => {
+    const response = await fetch(WALL_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(tile)
     });
     if (!response.ok) throw new Error("write failed");
-    const result = await response.json();
-    if (!result || result.status !== 1) throw new Error("write rejected");
   };
 
   const lookupPlace = async () => {
@@ -1056,7 +1050,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
         tiles = remote;
       } else {
         const merged = remote.concat(tile).slice(-MAX_TILES);
-        await writeRemote(merged);
+        await writeRemote(tile);
         const confirmed = await fetchRemote();
         tiles = confirmed.some((item) => item.id === visitorId) ? confirmed : merged;
       }
