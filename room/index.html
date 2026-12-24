@@ -211,7 +211,7 @@ const cover = s => pic('s:' + s.title + '|' + s.artist,
   `https://itunes.apple.com/search?entity=song&limit=1&term=${encodeURIComponent(s.title.replace(/\s*[([].*?[)\]]/g, '') + ' ' + s.artist.split(/[,&]/)[0])}`,
   j => j.results?.[0]?.artworkUrl100?.replace('100x100', '300x300'));
 // Wikipedia page for a bird; a few names the phone uses have no page of their own.
-const page = n => ({'Gray-headed Swamphen': 'Grey-headed_swamphen'})[n] || n.replace(/ /g, '_');
+const page = n => ({'Gray-headed Swamphen': 'Grey-headed_swamphen', 'Whimbrel': 'Eurasian_whimbrel'})[n] || n.replace(/ /g, '_');
 const photo = name => pic('b:' + name, `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(page(name))}`,
   j => j.thumbnail?.source);
 // Images fill in after the list is drawn: <img data-pic="..."> gets its src once the lookup returns.

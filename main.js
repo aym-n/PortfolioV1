@@ -1155,7 +1155,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   };
   const photos = {};  // bird name -> Wikipedia photo, looked up once per visit
   // Wikipedia page for a bird; a few names the phone uses have no page of their own.
-  const page = function (n) { return { "Gray-headed Swamphen": "Grey-headed_swamphen" }[n] || n.replace(/ /g, "_"); };
+  const page = function (n) { return { "Gray-headed Swamphen": "Grey-headed_swamphen", "Whimbrel": "Eurasian_whimbrel" }[n] || n.replace(/ /g, "_"); };
   // A song opens on Apple Music, a bird on Wikipedia.
   const row = function (img, name, sub, at, bird, href) {
     return '<li><a class="interactable" data-type="link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' +
