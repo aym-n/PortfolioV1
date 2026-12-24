@@ -179,7 +179,7 @@ img.explicit:hover, .now:hover img.explicit, .song:hover img.explicit { filter: 
   </footer>
 
 <script>
-const API = new URLSearchParams(location.search).get('api') || 'https://room.aymn-me.workers.dev';  // ?api= to try another log
+const API = 'https://room.aymn-me.workers.dev';
 const LIVE_SONG_MS = 8 * 60e3, LIVE_BIRD_MS = 10 * 60e3;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ago = ms => {
@@ -252,7 +252,7 @@ function blurExplicit(root) {
 }
 const tuneAttr = s => ` data-tune="${esc(JSON.stringify({title: s.title, artist: s.artist}))}"`;
 // The song's own Apple Music page when the phone sent it (from Shazam), otherwise a search.
-const music = s => s.music || 'https://music.apple.com/us/search?term=' + encodeURIComponent(s.title + ' ' + s.artist);
+const music = s => (/^https:\/\/music\.apple\.com\//.test(s.music || '') && s.music) || 'https://music.apple.com/us/search?term=' + encodeURIComponent(s.title + ' ' + s.artist);
 const wiki = n => 'https://en.wikipedia.org/wiki/' + encodeURIComponent(page(n));
 const view = {songSort: 'time', birdSort: 'time', birdRarity: ''};
 document.querySelectorAll('[data-k]').forEach(group => group.addEventListener('click', e => {
@@ -306,7 +306,7 @@ function draw(log) {
   for (const s of list.slice(0, shown)) {
     const d = az ? '' : dayName(s.at);  // a–z drops the day headings
     if (d !== lastDay) { html += `<p class="day">${d}</p>`; lastDay = d; }
-    html += `<a class="song" href="${music(s)}" target="_blank" rel="noopener"${tuneAttr(s)}>${songPh(s)}<div><p class="t">${esc(s.title)}</p><p class="a">${esc(s.artist)}</p></div><time>${az ? dayName(s.at) + ', ' + clock(s.at) : clock(s.at)}</time></a>`;
+    html += `<a class="song" href="${esc(music(s))}" target="_blank" rel="noopener"${tuneAttr(s)}>${songPh(s)}<div><p class="t">${esc(s.title)}</p><p class="a">${esc(s.artist)}</p></div><time>${az ? dayName(s.at) + ', ' + clock(s.at) : clock(s.at)}</time></a>`;
   }
   if (songs.length > shown) html += '<button class="more" onclick="shown += 40; draw(window.log)">Show more</button>';
   document.getElementById('songs').innerHTML = html || '<p class="empty">Nothing yet. The room is quiet.</p>';

@@ -622,6 +622,11 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   };
 
   visitorId = visitor();
+  // The wall shows a hash of each visitor's id, never the id itself: the id is what lets a visitor post as themselves.
+  let wallId = "";
+  const wallIdReady = crypto.subtle.digest("SHA-256", new TextEncoder().encode(visitorId)).then((d) => {
+    wallId = [...new Uint8Array(d)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }).catch(() => {});
 
   const COUNTRY_CODES = {
     afghanistan: "AF", albania: "AL", algeria: "DZ", andorra: "AD", angola: "AO",
@@ -699,7 +704,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     return next.slice(-MAX_TILES);
   };
 
-  const mine = () => tiles.find((tile) => tile.id === visitorId) || null;
+  const mine = () => tiles.find((tile) => tile.id === wallId) || null;
 
   const formatWhen = (at) => {
     const date = new Date(at);
@@ -831,10 +836,10 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
       wallBoard.innerHTML = `<p class="wall-empty font-mark">nobody has left one yet.</p>`;
     } else {
       wallBoard.innerHTML = tiles.slice().reverse().map((tile) => {
-        const own = tile.id === visitorId ? " is-mine" : "";
+        const own = tile.id === wallId ? " is-mine" : "";
         const flag = flagFromCode(tile.cc || codeFromPlace(tile.place));
         const when = formatWhen(tile.at);
-        const mineLabel = tile.id === visitorId ? "yours · " : "";
+        const mineLabel = tile.id === wallId ? "yours · " : "";
         const label = `${mineLabel}${emojiName(tile.emoji)} · ${tile.place} · ${when}`;
         return `<article class="wall-tile${own}" tabindex="0" aria-label="${escapeHtml(label)}">
           <span class="wall-emoji" aria-hidden="true">${tile.emoji}</span>
@@ -924,6 +929,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   };
 
   const loadWall = async () => {
+    await wallIdReady;
     const local = readLocal();
     if (local) {
       tiles = local;
@@ -1040,19 +1046,19 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     renderPicker();
     setStatus("leaving it.");
     const located = await lookupPlace();
-    const tile = { id: visitorId, emoji, at: Date.now(), place: located.place, cc: located.cc };
-    tiles = tiles.filter((item) => item.id !== visitorId).concat(tile).slice(-MAX_TILES);
+    const tile = { id: wallId, emoji, at: Date.now(), place: located.place, cc: located.cc };
+    tiles = tiles.filter((item) => item.id !== wallId).concat(tile).slice(-MAX_TILES);
     renderWall();
     writeLocal();
     try {
       const remote = await fetchRemote();
-      if (remote.some((item) => item.id === visitorId)) {
+      if (remote.some((item) => item.id === wallId)) {
         tiles = remote;
       } else {
         const merged = remote.concat(tile).slice(-MAX_TILES);
-        await writeRemote(tile);
+        await writeRemote({ ...tile, id: visitorId });
         const confirmed = await fetchRemote();
-        tiles = confirmed.some((item) => item.id === visitorId) ? confirmed : merged;
+        tiles = confirmed.some((item) => item.id === wallId) ? confirmed : merged;
       }
       quietUntil = Date.now() + 5000;
       renderWall();
