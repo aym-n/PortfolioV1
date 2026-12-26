@@ -131,6 +131,10 @@ button.more:hover { color: #fff; border-color: #fff; }
 /* explicit covers stay blurred until hovered */
 img.explicit { filter: blur(7px); clip-path: inset(0 round .45rem); transition: filter .3s ease; }
 img.explicit:hover, .now:hover img.explicit, .song:hover img.explicit { filter: none; }
+/* Edit mode (only with the room key): a click removes the song instead of opening it. */
+#editbar { margin: 0 0 1rem; font-size: .85rem; color: #ff8a80; }
+#editbar button { font: inherit; color: inherit; background: none; border: 1px solid currentColor; border-radius: 6px; padding: .1rem .5rem; cursor: pointer; }
+body.editing #songs a.song:hover { background: rgba(255, 82, 82, .12); text-decoration: line-through; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -141,6 +145,7 @@ img.explicit:hover, .now:hover img.explicit, .song:hover img.explicit { filter: 
   <p class="lead">A phone on my desk listens to the room. It names the songs that play in here and the birds
     singing outside the window, and every one of them lands on this page.</p>
 
+  <p id="editbar" hidden>edit mode: click a song to remove it. <button type="button">done</button></p>
   <section id="live"></section>
   <section id="stats"></section>
 
@@ -306,7 +311,7 @@ function draw(log) {
   for (const s of list.slice(0, shown)) {
     const d = az ? '' : dayName(s.at);  // a–z drops the day headings
     if (d !== lastDay) { html += `<p class="day">${d}</p>`; lastDay = d; }
-    html += `<a class="song" href="${esc(music(s))}" target="_blank" rel="noopener"${tuneAttr(s)}>${songPh(s)}<div><p class="t">${esc(s.title)}</p><p class="a">${esc(s.artist)}</p></div><time>${az ? dayName(s.at) + ', ' + clock(s.at) : clock(s.at)}</time></a>`;
+    html += `<a class="song" href="${esc(music(s))}" target="_blank" rel="noopener" data-at="${s.at}"${tuneAttr(s)}>${songPh(s)}<div><p class="t">${esc(s.title)}</p><p class="a">${esc(s.artist)}</p></div><time>${az ? dayName(s.at) + ', ' + clock(s.at) : clock(s.at)}</time></a>`;
   }
   if (songs.length > shown) html += '<button class="more" onclick="shown += 40; draw(window.log)">Show more</button>';
   document.getElementById('songs').innerHTML = html || '<p class="empty">Nothing yet. The room is quiet.</p>';
@@ -333,6 +338,32 @@ async function poll() {
   const k = JSON.stringify(window.playing);
   if (k !== nowKey) { nowKey = k; if (window.log) draw(window.log); }
 }
+// Edit mode: open the page with #edit and give the room key once (kept in this browser only).
+const editbar = document.getElementById('editbar');
+function editing(on) {
+  document.body.classList.toggle('editing', on);
+  editbar.hidden = !on;
+  if (!on) localStorage.removeItem('roomKey');
+}
+if (location.hash === '#edit' && !localStorage.roomKey) {
+  const k = prompt('Room key');
+  if (k) localStorage.roomKey = k.trim();
+}
+editing(!!localStorage.roomKey);
+editbar.querySelector('button').addEventListener('click', () => { editing(false); history.replaceState(null, '', location.pathname); });
+document.getElementById('songs').addEventListener('click', async e => {
+  const a = e.target.closest('a.song');
+  if (!a || !localStorage.roomKey) return;
+  e.preventDefault();
+  const at = Number(a.dataset.at), song = window.log.find(x => x.type === 'song' && x.at === at);
+  if (!song || !confirm(`Remove "${song.title}" by ${song.artist}?`)) return;
+  const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.roomKey},
+    body: JSON.stringify({type: 'remove', at})}).catch(() => null);
+  if (r && r.status === 403) { alert('That key is wrong.'); editing(false); return; }
+  if (!r || !r.ok) { alert('Could not remove it. Try again.'); return; }
+  window.log = window.log.filter(x => x !== song);
+  draw(window.log);
+});
 poll().then(load); setInterval(load, 30e3); setInterval(poll, 10e3);
 </script>
 </body>
