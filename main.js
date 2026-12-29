@@ -13,7 +13,10 @@ const BLOG = "https://blog.aymn.me";
 const navigation = performance.getEntriesByType("navigation")[0];
 if (document.referrer.startsWith(BLOG + "/") && navigation && navigation.type === "navigate") arrivingFromWipe = true;
 
-if (arrivingFromWipe && LoaderText) {
+const introSeen = document.documentElement.classList.contains("no-intro");
+try { sessionStorage.setItem("intro-seen", "1"); } catch (e) {}
+
+if ((arrivingFromWipe || introSeen) && LoaderText) {
   const loader = document.querySelector(".loader");
   if (loader) loader.style.display = "none";
   LoaderText = null;
@@ -109,7 +112,7 @@ document.addEventListener("DOMContentLoaded", function(){
             return letters[Math.floor(Math.random()*26)];
         }).join("");
         if(iteration >= 7) clearInterval(intervalNew);
-        iteration += 1/3;
+        iteration += 0.6;
         
     },70);
     const loader = document.querySelector(".loader");
@@ -122,12 +125,12 @@ document.addEventListener("DOMContentLoaded", function(){
         }
         loader.setAttribute("transition-style", "out:wipe:up");
         followIntroEdge(loader);
-    }, 1680);
+    }, 900);
     setTimeout(() => {
         loader.style.display = "none";
         const edge = document.querySelector(".loader-edge");
         if (edge) edge.style.opacity = "0";
-    }, 2500);
+    }, 1500);
 });
 
 const tickerMedia = window.matchMedia("(max-width: 1200px)");
@@ -1276,3 +1279,10 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   window.addEventListener("resize", queue);
   queue();
 })();
+
+// Email links get their address here, so the address is not in the page source for scrapers to collect.
+document.querySelectorAll("a[data-mail]").forEach(function (link) {
+  var address = link.dataset.mail.replace(" ", "@");
+  link.href = "mailto:" + address;
+  if (link.hasAttribute("data-mail-show")) link.textContent = address;
+});

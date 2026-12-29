@@ -19,22 +19,22 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Report a problem with aymn.me or the blog.">
+    <meta name="description" content="Report a problem with aymn.me or the blog: a broken link, a page that looks wrong, or something that does not work. No sign-up needed.">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://aymn.me/bugs/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Ayman Makroo">
     <meta property="og:title" content="Report a bug | Ayman Makroo">
-    <meta property="og:description" content="Report a problem with aymn.me or the blog.">
+    <meta property="og:description" content="Report a problem with aymn.me or the blog: a broken link, a page that looks wrong, or something that does not work. No sign-up needed.">
     <meta property="og:url" content="https://aymn.me/bugs/">
-    <meta property="og:image" content="https://aymn.me/og.png">
+    <meta property="og:image" content="https://aymn.me/og.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Ayman Makroo">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Report a bug | Ayman Makroo">
-    <meta name="twitter:description" content="Report a problem with aymn.me or the blog.">
-    <meta name="twitter:image" content="https://aymn.me/og.png">
+    <meta name="twitter:description" content="Report a problem with aymn.me or the blog: a broken link, a page that looks wrong, or something that does not work. No sign-up needed.">
+    <meta name="twitter:image" content="https://aymn.me/og.jpg">
     <meta name="twitter:creator" content="@AymanMakroo">
     <title>Report a bug | Ayman Makroo</title>
         <script>
@@ -48,9 +48,9 @@
         } catch (e) {}
       })();
     </script>
-    <link rel="preload" href="/Fonts/Basique.woff" as="font" type="font/woff" crossorigin>
-    <link rel="preload" href="/Fonts/MarkPro-Book.woff" as="font" type="font/woff" crossorigin>
-    <link rel="stylesheet" href="/styles.min.css?v=apex9">
+    <link rel="preload" href="/Fonts/Basique.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/Fonts/MarkPro-Book.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/styles.min.css?v=apex12">
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -73,7 +73,7 @@
     <a class="util-icon interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><i class="fa fa-linkedin" aria-hidden="true"></i></a>
     <a class="util-icon interactable" data-type="link" href="https://github.com/aym-n" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><i class="fa fa-github" aria-hidden="true"></i></a>
     <a class="util-icon interactable" data-type="link" href="https://blog.aymn.me/" aria-label="Blog"><i class="fa fa-rss" aria-hidden="true"></i></a>
-    <a class="util-icon interactable" data-type="email" href="mailto:ajm8982@gmail.com" aria-label="Email"><i class="fa fa-envelope" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="email" href="#" data-mail="ajm8982 gmail.com" aria-label="Email"><i class="fa fa-envelope" aria-hidden="true"></i></a>
   </nav>
   <div id="cursor"></div>
   <div id="trailer" class="d-flex align-items-center justify-content-center">
@@ -167,12 +167,12 @@
           status.textContent = "Saved. Thank you.";
           status.hidden = false;
         }).catch(function () {
-          status.textContent = "The report was not saved. Try again, or write to ajm8982@gmail.com.";
+          status.textContent = "The report was not saved. Try again, or write to ajm8982" + "@" + "gmail.com.";
           status.hidden = false;
         }).then(function () { button.disabled = false; });
       });
     })();
   </script>
-  <script src="/main.min.js?v=apex9"></script>
+  <script src="/main.min.js?v=apex12"></script>
 </body>
 </html>

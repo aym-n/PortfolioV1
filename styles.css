@@ -6,11 +6,13 @@ html, body {
 
 @font-face{
     font-family: 'Basique Pro';
-    src: url('Fonts/Basique.woff'), url('Fonts/Basique.woff') format('woff');
+    src: url('Fonts/Basique.woff2') format('woff2'), url('Fonts/Basique.woff') format('woff');
+    font-display: swap;
 }
 @font-face{
     font-family: 'Mark Pro';
-    src: url('Fonts/MarkPro-Book.woff'), url('Fonts/MarkPro-Book.woff') format('woff');
+    src: url('Fonts/MarkPro-Book.woff2') format('woff2'), url('Fonts/MarkPro-Book.woff') format('woff');
+    font-display: swap;
 }
 html{
     scroll-behavior: smooth;
@@ -65,14 +67,15 @@ a{
     z-index: 8;
 }
 .loader[transition-style]{
-    animation: intro-wipe 0.72s cubic-bezier(0.4, 0, 0.2, 1) both;
+    animation: intro-wipe 0.55s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 @keyframes intro-wipe{
     from{ clip-path: inset(0 0 0 0); }
     to{ clip-path: inset(0 0 100% 0); }
 }
 /* If the script never runs, the intro still goes away by itself. */
-.loader{ animation: give-up 0s 4s forwards; }
+.loader{ animation: give-up 0s 2.5s forwards; }
+.no-intro .loader, .no-intro .loader-edge{ display: none !important; }
 @keyframes give-up{ to{ visibility: hidden; } }
 .no-aos [data-aos]{ opacity: 1 !important; transform: none !important; }
 .loader-edge{
@@ -335,7 +338,7 @@ p.card-title.font-mark{
     padding: 0;
     z-index: 0;
     opacity: 0;
-    background: url("pexels-imad-clicks-15961863\ \(1\).jpg") center / cover no-repeat;
+    background: url("kashmir.webp") center / cover no-repeat;
     transition: opacity 0.45s ease;
 }
 .hero-image::after{
