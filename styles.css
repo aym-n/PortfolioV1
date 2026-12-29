@@ -1693,21 +1693,82 @@ div.divider{
 }
 .bug-status{ color: #3f3a36; }
 .bug-form .trap{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.inbox-list{ list-style: none; margin: 0 0 2rem; padding: 0; }
-.inbox-list li{ padding: 1rem 0; border-top: 1px solid #d9d3cc; }
-.inbox-list p{ margin: 0 0 0.4rem; white-space: pre-wrap; }
-.inbox-list small{ display: block; color: #6b645e; }
-.inbox-list button{ margin: 0.4rem 0.9rem 0 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
-.admin-tabs{ display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.4rem; }
-.admin-tabs button{ padding: 0.4rem 0.9rem; border: 1px solid #d9d3cc; border-radius: 999px; background: none; color: #1a1614; font: inherit; }
-.admin-tabs button[aria-pressed="true"]{ color: var(--ink); border-color: currentColor; }
-.admin-counts{ width: 100%; border-collapse: collapse; margin: 0 0 2rem; }
-.admin-counts th, .admin-counts td{ padding: 0.55rem 0.4rem; border-bottom: 1px solid #d9d3cc; text-align: left; }
+.sr-only{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Admin: one sign-in row, then tabs, then lists that read like the blog's comments */
+.page-text.admin{ max-width: 58rem; font-size: 1rem; line-height: 1.6; }
+.admin-login{ display: flex; gap: 0.6rem; max-width: 28rem; margin: 0 0 1rem; }
+.admin-login input{ flex: 1; min-width: 0; padding: 0.7rem 1rem; border: 1px solid #d9d3cc; border-radius: 999px; background: #fff; color: #1a1614; font: inherit; }
+.admin-login input:focus{ outline: 0; border-color: var(--primary); }
+.admin-open{ padding: 0.7rem 1.3rem; border: 1px solid var(--primary); border-radius: 999px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; transition: background-color 0.2s ease, color 0.2s ease; }
+.admin-open:hover, .admin-open:focus-visible{ background: #fff; color: var(--ink); }
+.admin-tabs{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1.6rem; padding: 0 0 1.2rem; border-bottom: 1px solid #d9d3cc; }
+.admin-tabs button{ display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 1rem; border: 1px solid #d9d3cc; border-radius: 999px; background: none; color: #1a1614; font: inherit; transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease; }
+.admin-tabs button:hover{ color: var(--ink); border-color: currentColor; }
+.admin-tabs button[aria-pressed="true"]{ color: #fff; border-color: var(--primary); background: var(--primary); }
+.admin-tabs small{ color: #6b645e; font-size: 0.82rem; }
+.admin-tabs small:empty{ display: none; }
+.admin-tabs button[aria-pressed="true"] small{ color: rgba(255, 255, 255, 0.8); }
+.admin-tabs .admin-out{ margin-left: auto; border-color: transparent; color: #6b645e; }
+.admin-tabs .admin-out:hover{ color: #b4372f; border-color: transparent; }
+.page-text.admin h2{ margin: 0 0 1rem; font-size: 1.8rem; }
+.inbox-list{ list-style: none; margin: 0 0 2rem; padding: 0; border-bottom: 1px solid #d9d3cc; }
+.inbox-list li{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; padding: 0.95rem 0; border-top: 1px solid #d9d3cc; }
+.inbox-list p, .inbox-list small{ flex-basis: 100%; }
+.inbox-list p{ margin: 0; white-space: pre-wrap; }
+.inbox-list small{ display: block; color: #6b645e; font-size: 0.88rem; }
+.inbox-list small + p{ margin-top: -0.2rem; }
+.admin-action{ padding: 0.2rem 0.8rem; border: 1px solid #d9d3cc; border-radius: 999px; background: none; color: #1a1614; font: inherit; font-size: 0.88rem; transition: color 0.2s ease, border-color 0.2s ease; }
+.admin-action:hover{ color: var(--ink); border-color: currentColor; }
+.admin-action.is-danger:hover{ color: #b4372f; }
+.admin-action:disabled{ opacity: 0.5; }
+.admin-counts{ width: 100%; border-collapse: collapse; margin: 0 0 2rem; font-variant-numeric: tabular-nums; }
+.admin-counts th, .admin-counts td{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #d9d3cc; text-align: right; }
+.admin-counts :is(th, td):first-child{ padding-left: 0; text-align: left; overflow-wrap: anywhere; }
+.admin-counts th{ color: #6b645e; font-size: 0.82rem; font-weight: 400; letter-spacing: 0.04em; border-bottom: 2px solid var(--primary); }
+.admin-counts tbody tr:hover{ background: rgba(77, 111, 224, 0.06); }
 .admin-empty{ color: #6b645e; }
-.admin-filter{ width: 100%; box-sizing: border-box; margin: 0 0 0.6rem; padding: 0.65rem 0.8rem; border: 1px solid #d9d3cc; background: #fff; color: #1a1614; font: inherit; }
-.admin-room{ display: grid; gap: 0.35rem; margin: 0 0 1.4rem; }
-.admin-more{ margin: 0 0 2rem; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
-.admin-emoji{ font-size: 1.6rem; line-height: 1; }
+.admin-filter{ width: 100%; box-sizing: border-box; margin: 0 0 0.8rem; padding: 0.65rem 1rem; border: 1px solid #d9d3cc; border-radius: 999px; background: #fff; color: #1a1614; font: inherit; }
+.admin-filter:focus{ outline: 0; border-color: var(--primary); }
+.admin-room{ display: grid; gap: 0.35rem; max-width: 28rem; margin: 0 0 1.4rem; color: #6b645e; font-size: 0.92rem; }
+.admin-more{ margin: 0 0 2rem; padding: 0.4rem 1rem; border: 1px solid #d9d3cc; border-radius: 999px; background: none; color: #1a1614; font: inherit; }
+.admin-more:hover{ color: var(--ink); border-color: currentColor; }
+.inbox-list .admin-emoji{ flex-basis: auto; font-size: 1.6rem; line-height: 1; }
+.inbox-list .admin-emoji + small{ flex-basis: auto; flex: 1; }
+
+/* 404: a television with nothing on. The same piece sits on the blog's 404 (repo aym-n.github.io). */
+.lost{ display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem 2.6rem; align-items: center; margin: 0 0 3rem; }
+.tv{ --tv-body: #1a1614; --tv-metal: #5d5550; position: relative; margin: 0; padding-top: 3.4rem; }
+.tv-antenna{ position: absolute; left: 50%; top: 0.6rem; width: 0; height: 3rem; }
+.tv-antenna::before, .tv-antenna::after{ content: ""; position: absolute; bottom: 0; left: -1px; width: 3px; height: 3.2rem; border-radius: 3px; background: var(--tv-metal); transform-origin: 50% 100%; }
+.tv-antenna::before{ transform: rotate(-32deg); }
+.tv-antenna::after{ transform: rotate(24deg); animation: tv-wiggle 3.2s ease-in-out infinite; }
+.tv-body{ position: relative; display: flex; gap: 0.8rem; padding: 0.85rem; border-radius: 1.4rem; background: var(--tv-body); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.35), 0 18px 32px rgba(18, 14, 12, 0.22); }
+.tv-screen{ position: relative; flex: 1; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1.1rem / 1.5rem; background: #2a2522; box-shadow: inset 0 0 0 3px #0b0908; }
+.tv-screen canvas{ display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.tv-screen::before{ content: ""; position: absolute; left: 0; right: 0; top: -30%; height: 30%; background: linear-gradient(transparent, rgba(255, 255, 255, 0.12), transparent); animation: tv-roll 2.6s linear infinite; }
+.tv-screen::after{ content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55)); pointer-events: none; }
+.page-text .tv-osd{ position: absolute; z-index: 1; top: 0.55rem; left: 0.7rem; margin: 0; color: #9dff9a; font: 700 0.85rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; text-shadow: 0 0 6px rgba(157, 255, 154, 0.7); animation: tv-blink 1.2s steps(2, start) infinite; }
+.tv-side{ display: flex; flex-direction: column; align-items: center; gap: 0.6rem; width: 2.2rem; padding-top: 0.3rem; }
+.tv-knob{ position: relative; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--tv-metal); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35); }
+.tv-knob::after{ content: ""; position: absolute; left: 50%; top: 0.15rem; width: 2px; height: 0.5rem; margin-left: -1px; background: var(--tv-body); }
+.tv-knob + .tv-knob::after{ transform: rotate(130deg); transform-origin: 50% 0.58rem; }
+.tv-grille{ flex: 1; width: 1.5rem; min-height: 2.5rem; background: repeating-linear-gradient(var(--tv-metal) 0 2px, transparent 2px 6px); opacity: 0.7; }
+.tv-feet{ display: flex; justify-content: space-between; padding: 0 2.2rem; }
+.tv-feet::before, .tv-feet::after{ content: ""; width: 1.3rem; height: 0.7rem; border-radius: 0 0 0.4rem 0.4rem; background: var(--tv-body); }
+.page-text .lost-count{ margin: 0 0 0.6rem; font: 400 clamp(1.8rem, 3.6vw, 2.5rem)/1.12 "Basique Pro", sans-serif; letter-spacing: -0.012em; word-spacing: 0.12em; }
+.lost-count b{ color: var(--ink); font-weight: 400; }
+.page-text .lost-note{ margin: 0; color: #3f3a36; font-size: 1.02rem; line-height: 1.6; }
+@keyframes tv-roll{ to{ transform: translateY(440%); } }
+@keyframes tv-blink{ to{ visibility: hidden; } }
+@keyframes tv-wiggle{ 50%{ transform: rotate(30deg); } }
+@media (max-width: 700px){
+    .lost{ grid-template-columns: 1fr; }
+    .tv{ max-width: 16rem; }
+}
+@media (prefers-reduced-motion: reduce){
+    .tv-screen::before, .tv-osd, .tv-antenna::after{ animation: none !important; }
+}
 
 /* Menu at the top of every page, as on the blog */
 .site-menu{ position: absolute; top: 1.6rem; left: 0; right: 0; z-index: 3; }

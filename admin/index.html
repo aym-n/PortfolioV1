@@ -9,7 +9,7 @@
     <title>Admin | Ayman Makroo</title>
     <link rel="preload" href="/Fonts/Basique.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/Fonts/MarkPro-Book.woff" as="font" type="font/woff" crossorigin>
-    <link rel="stylesheet" href="/styles.min.css?v=apex8">
+    <link rel="stylesheet" href="/styles.min.css?v=apex9">
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 </head>
@@ -35,26 +35,25 @@
     </header>
     <div class="page-slab light">
       <div class="container">
-        <div class="page-text">
-          <form class="bug-form" id="admin-form">
-            <label>key
-              <input name="key" type="password" autocomplete="current-password" required>
-            </label>
-            <button class="interactable" data-type="link" type="submit">open admin</button>
+        <div class="page-text admin">
+          <form class="admin-login" id="admin-form">
+            <label class="sr-only" for="admin-key">admin key</label>
+            <input id="admin-key" name="key" type="password" autocomplete="current-password" placeholder="admin key" required>
+            <button class="admin-open interactable" data-type="link" type="submit">open</button>
           </form>
           <p id="admin-status" class="bug-status" hidden></p>
           <div id="admin-panel" hidden>
             <div class="admin-tabs" role="tablist" aria-label="admin sections">
-              <button type="button" data-tab="waiting" aria-pressed="true">waiting</button>
-              <button type="button" data-tab="shown" aria-pressed="false">shown</button>
-              <button type="button" data-tab="bugs" aria-pressed="false">bugs</button>
-              <button type="button" data-tab="counts" aria-pressed="false">counts</button>
-              <button type="button" data-tab="songs" aria-pressed="false">songs</button>
-              <button type="button" data-tab="birds" aria-pressed="false">birds</button>
-              <button type="button" data-tab="wall" aria-pressed="false">emojis</button>
-              <button type="button" id="admin-out">sign out</button>
+              <button type="button" data-tab="waiting" aria-pressed="true">waiting <small data-count="waiting"></small></button>
+              <button type="button" data-tab="shown" aria-pressed="false">shown <small data-count="shown"></small></button>
+              <button type="button" data-tab="bugs" aria-pressed="false">bugs <small data-count="bugs"></small></button>
+              <button type="button" data-tab="counts" aria-pressed="false">counts <small data-count="counts"></small></button>
+              <button type="button" data-tab="songs" aria-pressed="false">songs <small data-count="songs"></small></button>
+              <button type="button" data-tab="birds" aria-pressed="false">birds <small data-count="birds"></small></button>
+              <button type="button" data-tab="wall" aria-pressed="false">emojis <small data-count="wall"></small></button>
+              <button type="button" id="admin-out" class="admin-out">sign out</button>
             </div>
-            <label class="admin-room">room key, for songs, birds, and emojis
+            <label class="admin-room" id="admin-room" hidden>room key, for songs, birds, and emojis
               <input class="admin-filter" id="room-key" type="password" autocomplete="off">
             </label>
             <section data-panel="waiting">
@@ -121,6 +120,10 @@
       function when(value) {
         return new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
       }
+      function badge(name, count) {
+        var node = document.querySelector('[data-count="' + name + '"]');
+        if (node) node.textContent = count ? String(count) : "";
+      }
       function empty(list, text) {
         if (list.children.length) return;
         var item = document.createElement("li");
@@ -131,6 +134,7 @@
       function action(label, run) {
         var button = document.createElement("button");
         button.type = "button";
+        button.className = "admin-action" + (/^delete/.test(label) ? " is-danger" : "");
         button.textContent = label;
         button.addEventListener("click", function () {
           button.disabled = true;
@@ -179,6 +183,7 @@
         document.querySelectorAll("[data-panel]").forEach(function (section) {
           section.hidden = section.dataset.panel !== name;
         });
+        document.getElementById("admin-room").hidden = ["songs", "birds", "wall"].indexOf(name) === -1;
       }
       function drawSongs() {
         var list = document.getElementById("song-list");
@@ -204,6 +209,7 @@
         });
         empty(list, needle ? "No song matches." : "No songs yet.");
         more.hidden = rows.length <= songShown;
+        badge("songs", songs.length);
       }
       function drawBirds() {
         var list = document.getElementById("bird-list");
@@ -233,6 +239,7 @@
         });
         empty(list, needle ? "No bird matches." : "No birds yet.");
         more.hidden = rows.length <= birdShown;
+        badge("birds", birds.length);
       }
       function loadRoom() {
         return Promise.all([
@@ -263,6 +270,7 @@
             wall.appendChild(item);
           });
           empty(wall, "The wall is empty.");
+          badge("wall", tiles.length);
         });
       }
       function load() {
@@ -301,6 +309,10 @@
               });
               counts.appendChild(tr);
             });
+            badge("waiting", waiting.children.length);
+            badge("shown", shown.children.length);
+            badge("bugs", bugs.children.length);
+            badge("counts", (data.counts || []).length);
             empty(waiting, "Nothing waiting.");
             empty(shown, "No comments are shown yet.");
             empty(bugs, "No bug reports.");
@@ -346,6 +358,6 @@
       if (key) load();
     })();
   </script>
-  <script src="/main.min.js?v=apex8"></script>
+  <script src="/main.min.js?v=apex9"></script>
 </body>
 </html>

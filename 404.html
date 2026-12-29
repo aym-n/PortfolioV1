@@ -57,7 +57,7 @@
     </script>
     <link rel="preload" href="/Fonts/Basique.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/Fonts/MarkPro-Book.woff" as="font" type="font/woff" crossorigin>
-    <link rel="stylesheet" href="/styles.min.css?v=apex8">
+    <link rel="stylesheet" href="/styles.min.css?v=apex9">
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -96,6 +96,20 @@
     <div class="page-slab light">
       <div class="container">
         <div class="page-text">
+          <div class="lost">
+            <figure class="tv" aria-hidden="true">
+              <span class="tv-antenna"></span>
+              <div class="tv-body">
+                <div class="tv-screen"><canvas id="tv-static" width="120" height="90"></canvas><p class="tv-osd">CH 404</p></div>
+                <div class="tv-side"><i class="tv-knob"></i><i class="tv-knob"></i><i class="tv-grille"></i></div>
+              </div>
+              <span class="tv-feet"></span>
+            </figure>
+            <div>
+              <p class="lost-count" id="lost-count" aria-live="polite">nothing on this channel<span class="dot">.</span></p>
+              <p class="lost-note">The counter goes up by one for every browser that ends up here, on aymn.me or on the blog.</p>
+            </div>
+          </div>
           <h2>try one of these<span class="dot">.</span></h2>
           <ul class="writing-list">
             <li><a class="interactable" data-type="link" href="/"><span class="project-copy"><span class="writing-title">Home <span class="writing-arrow" aria-hidden="true">↗</span></span><span class="project-desc">who I am, what I have built, and where I have worked.</span></span><small>aymn.me</small></a></li>
@@ -127,6 +141,60 @@
       <p class="site-footer-meta font-mark">aymn.me · 2026</p>
     </div>
   </footer>
-  <script src="/main.min.js?v=apex8"></script>
+  <script>
+    (function () {
+      // Static: grey noise on a small canvas, scaled up. One still frame for people who ask for less motion.
+      var canvas = document.getElementById('tv-static');
+      var ctx = canvas.getContext('2d');
+      var frame = ctx.createImageData(canvas.width, canvas.height);
+      var pixels = new Uint32Array(frame.data.buffer);
+      function draw() {
+        for (var i = 0; i < pixels.length; i++) {
+          var v = (Math.random() * 200 + 30) | 0;
+          pixels[i] = 0xff000000 | (v << 16) | (v << 8) | v;
+        }
+        ctx.putImageData(frame, 0, 0);
+      }
+      draw();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setInterval(function () { if (!document.hidden) draw(); }, 70);
+      }
+
+      // The count is the site API's read counter under one shared id, so it needs no new route.
+      // Only the real sites add to it; local builds and previews just show it.
+      var API = 'https://bwsdqijmuicwsinlfpjh.supabase.co/functions/v1/site';
+      var ID = 'lost-404';
+      var out = document.getElementById('lost-count');
+      var live = /^(blog\.)?aymn\.me$/.test(location.hostname);
+      function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+      function save(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+      function say(count, mine) {
+        var n = document.createElement('b');
+        n.textContent = (mine ? '#' : '') + count.toLocaleString('en');
+        var dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.textContent = '.';
+        if (mine) out.replaceChildren('you are lost visitor ', n, dot);
+        else out.replaceChildren(n, count === 1 ? ' lost visitor so far' : ' lost visitors so far', dot);
+      }
+      var visitor = load('comment-visitor');
+      if (!visitor || !/^[A-Za-z0-9_-]{16,80}$/.test(visitor)) {
+        visitor = (crypto.randomUUID && crypto.randomUUID().replace(/-/g, '')) || String(Date.now()) + Math.random().toString(16).slice(2);
+        save('comment-visitor', visitor);
+      }
+      var first = live && load('lost-counted') !== '1';
+      var request = live
+        ? fetch(API + '/reads/' + ID, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitor: visitor }) })
+        : fetch(API + '/counts/' + ID);
+      request
+        .then(function (response) { if (!response.ok) throw new Error(); return response.json(); })
+        .then(function (row) {
+          if (first) save('lost-counted', '1');
+          say(live ? row.value : row.reads, first);
+        })
+        .catch(function () { out.textContent = 'the counter is off the air too.'; });
+    })();
+  </script>
+  <script src="/main.min.js?v=apex9"></script>
 </body>
 </html>
