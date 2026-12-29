@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-P3PV6W8VMW');
+      // Load Google Analytics after the page has finished, so it does not slow the first view.
+      addEventListener('load', function () {
+        setTimeout(function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-P3PV6W8VMW';
+          document.head.appendChild(s);
+        }, 3000);
+      });
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Report a problem with aymn.me or the blog.">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://aymn.me/bugs/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ayman Makroo">
+    <meta property="og:title" content="Report a bug | Ayman Makroo">
+    <meta property="og:description" content="Report a problem with aymn.me or the blog.">
+    <meta property="og:url" content="https://aymn.me/bugs/">
+    <meta property="og:image" content="https://aymn.me/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Ayman Makroo">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Report a bug | Ayman Makroo">
+    <meta name="twitter:description" content="Report a problem with aymn.me or the blog.">
+    <meta name="twitter:image" content="https://aymn.me/og.png">
+    <meta name="twitter:creator" content="@AymanMakroo">
+    <title>Report a bug | Ayman Makroo</title>
+        <script>
+      (function () {
+        try {
+          var nav = performance.getEntriesByType("navigation")[0];
+          var fromBlog = document.referrer.indexOf("https://blog.aymn.me/") === 0 && nav && nav.type === "navigate";
+          if (fromBlog || sessionStorage.getItem("page-wipe") === "1") {
+            document.documentElement.classList.add("wipe-in");
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/Fonts/Basique.woff" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="/Fonts/MarkPro-Book.woff" as="font" type="font/woff" crossorigin>
+    <link rel="stylesheet" href="/styles.min.css?v=apex8">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body class="project-page">
+  <nav class="site-menu" aria-label="main">
+    <div class="container">
+      <a class="interactable" data-type="link" href="/#projects">work</a>
+      <a class="interactable" data-type="link" href="/#writing">writing</a>
+      <a class="interactable" data-type="link" href="/#about">about</a>
+      <a class="interactable" data-type="link" href="https://blog.aymn.me/">blog</a>
+    </div>
+  </nav>
+  <nav class="util-bar" id="util-bar" aria-label="shortcuts">
+    <a class="util-resume interactable" data-type="link" href="/Ayman-Makroo-Resume.pdf" download="Ayman-Makroo-Resume.pdf" aria-label="Download my resume">
+      <i class="fa fa-download" aria-hidden="true"></i>
+      <span>resume</span>
+    </a>
+    <a class="util-icon interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><i class="fa fa-linkedin" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="link" href="https://github.com/aym-n" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><i class="fa fa-github" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="link" href="https://blog.aymn.me/" aria-label="Blog"><i class="fa fa-rss" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="email" href="mailto:ajm8982@gmail.com" aria-label="Email"><i class="fa fa-envelope" aria-hidden="true"></i></a>
+  </nav>
+  <div id="cursor"></div>
+  <div id="trailer" class="d-flex align-items-center justify-content-center">
+    <i id="trailer-icon"></i>
+  </div>
+  <main>
+    <header class="page-hero">
+      <div class="container">
+        <h1>report a bug<span class="dot">.</span></h1>
+        <p class="lead">Something broken on the site or the blog? Send it here.</p>
+      </div>
+    </header>
+    <div class="page-slab light">
+      <div class="container">
+        <div class="page-text">
+          <h2>what happened<span class="dot">.</span></h2>
+          <p>If a page is broken, a link goes nowhere, or something looks wrong on aymn.me or the blog, tell me here. The report is saved for me to read. You can also <a class="interactable" data-type="link" href="https://github.com/aym-n/PortfolioV1/issues/new" target="_blank" rel="noopener noreferrer">open an issue on GitHub ↗</a>.</p>
+          <form class="bug-form" id="bug-form">
+            <label>which site
+              <select name="site" required>
+                <option value="aymn.me">aymn.me</option>
+                <option value="blog.aymn.me">blog.aymn.me</option>
+              </select>
+            </label>
+            <label>page address
+              <input name="page" type="url" inputmode="url" placeholder="https://aymn.me/…" autocomplete="url">
+            </label>
+            <label>what went wrong
+              <textarea name="what" required minlength="8" placeholder="what you did, and what happened instead"></textarea>
+            </label>
+            <label>your email, if you want a reply
+              <input name="email" type="email" autocomplete="email" placeholder="optional">
+            </label>
+            <label class="trap" aria-hidden="true">company
+              <input name="company" tabindex="-1" autocomplete="off">
+            </label>
+            <button class="interactable" data-type="link" type="submit">send the report</button>
+          </form>
+          <p id="bug-status" class="bug-status" hidden></p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner container">
+      <div>
+        <p class="site-footer-name">ayman makroo<span class="dot">.</span></p>
+        <p class="site-footer-line font-mark">from kashmir, building in bangalore</p>
+      </div>
+      <nav class="site-footer-links" aria-label="footer">
+        <a class="interactable" data-type="link" href="/#projects">work</a>
+        <a class="interactable" data-type="link" href="/#writing">writing</a>
+        <a class="interactable" data-type="link" href="https://blog.aymn.me/">blog</a>
+        <a class="interactable" data-type="link" href="https://github.com/aym-n" target="_blank" rel="noopener noreferrer">github</a>
+        <a class="interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" target="_blank" rel="noopener noreferrer">linkedin</a>
+        <a class="interactable" data-type="link" href="/privacy/">privacy</a>
+        <a class="interactable" data-type="link" href="/bugs/">bugs</a>
+      </nav>
+      <p class="site-footer-meta font-mark">aymn.me · 2026</p>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var form = document.getElementById("bug-form");
+      var status = document.getElementById("bug-status");
+      if (!form) return;
+      var page = form.elements.page;
+      try {
+        var from = new URLSearchParams(location.search).get("page");
+        if (from) page.value = from;
+        else if (document.referrer) page.value = document.referrer;
+      } catch (e) {}
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var button = form.querySelector("button");
+        button.disabled = true;
+        status.hidden = true;
+        fetch("https://bwsdqijmuicwsinlfpjh.supabase.co/functions/v1/site/bugs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            site: form.elements.site.value,
+            page: page.value.trim(),
+            body: form.elements.what.value.trim(),
+            email: form.elements.email.value.trim(),
+            company: form.elements.company.value
+          })
+        }).then(function (response) {
+          if (!response.ok) throw new Error(response.status);
+          form.reset();
+          status.textContent = "Saved. Thank you.";
+          status.hidden = false;
+        }).catch(function () {
+          status.textContent = "The report was not saved. Try again, or write to ajm8982@gmail.com.";
+          status.hidden = false;
+        }).then(function () { button.disabled = false; });
+      });
+    })();
+  </script>
+  <script src="/main.min.js?v=apex8"></script>
+</body>
+</html>

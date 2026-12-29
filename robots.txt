@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /bugs/inbox/
 
-Sitemap: https://cv.aymn.me/sitemap.xml
+Sitemap: https://aymn.me/sitemap.xml

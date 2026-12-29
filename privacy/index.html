@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-P3PV6W8VMW');
+      // Load Google Analytics after the page has finished, so it does not slow the first view.
+      addEventListener('load', function () {
+        setTimeout(function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-P3PV6W8VMW';
+          document.head.appendChild(s);
+        }, 3000);
+      });
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="What aymn.me and blog.aymn.me collect, and which other services they use.">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://aymn.me/privacy/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ayman Makroo">
+    <meta property="og:title" content="Privacy | Ayman Makroo">
+    <meta property="og:description" content="What aymn.me and blog.aymn.me collect, and which other services they use.">
+    <meta property="og:url" content="https://aymn.me/privacy/">
+    <meta property="og:image" content="https://aymn.me/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Ayman Makroo">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Privacy | Ayman Makroo">
+    <meta name="twitter:description" content="What aymn.me and blog.aymn.me collect, and which other services they use.">
+    <meta name="twitter:image" content="https://aymn.me/og.png">
+    <meta name="twitter:creator" content="@AymanMakroo">
+    <title>Privacy | Ayman Makroo</title>
+        <script>
+      (function () {
+        try {
+          var nav = performance.getEntriesByType("navigation")[0];
+          var fromBlog = document.referrer.indexOf("https://blog.aymn.me/") === 0 && nav && nav.type === "navigate";
+          if (fromBlog || sessionStorage.getItem("page-wipe") === "1") {
+            document.documentElement.classList.add("wipe-in");
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/Fonts/Basique.woff" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="/Fonts/MarkPro-Book.woff" as="font" type="font/woff" crossorigin>
+    <link rel="stylesheet" href="/styles.min.css?v=apex8">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body class="project-page">
+  <nav class="site-menu" aria-label="main">
+    <div class="container">
+      <a class="interactable" data-type="link" href="/#projects">work</a>
+      <a class="interactable" data-type="link" href="/#writing">writing</a>
+      <a class="interactable" data-type="link" href="/#about">about</a>
+      <a class="interactable" data-type="link" href="https://blog.aymn.me/">blog</a>
+    </div>
+  </nav>
+  <nav class="util-bar" id="util-bar" aria-label="shortcuts">
+    <a class="util-resume interactable" data-type="link" href="/Ayman-Makroo-Resume.pdf" download="Ayman-Makroo-Resume.pdf" aria-label="Download my resume">
+      <i class="fa fa-download" aria-hidden="true"></i>
+      <span>resume</span>
+    </a>
+    <a class="util-icon interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><i class="fa fa-linkedin" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="link" href="https://github.com/aym-n" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><i class="fa fa-github" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="link" href="https://blog.aymn.me/" aria-label="Blog"><i class="fa fa-rss" aria-hidden="true"></i></a>
+    <a class="util-icon interactable" data-type="email" href="mailto:ajm8982@gmail.com" aria-label="Email"><i class="fa fa-envelope" aria-hidden="true"></i></a>
+  </nav>
+  <div id="cursor"></div>
+  <div id="trailer" class="d-flex align-items-center justify-content-center">
+    <i id="trailer-icon"></i>
+  </div>
+  <main>
+    <header class="page-hero">
+      <div class="container">
+        <h1>privacy<span class="dot">.</span></h1>
+        <p class="lead">What this site and the blog collect, and which other services they use.</p>
+      </div>
+    </header>
+    <div class="page-slab light">
+      <div class="container">
+        <div class="page-text">
+          <h2>visits<span class="dot">.</span></h2>
+          <p>Both sites use Google Analytics to see which pages are read and roughly where readers are. It sets cookies and sends Google details such as the page, your browser, and your approximate location. A content blocker stops it, and nothing here breaks without it.</p>
+          <p>Both sites are hosted on GitHub Pages. GitHub logs visitors' IP addresses for security.</p>
+          <h2>the emoji wall<span class="dot">.</span></h2>
+          <p>Looking at the wall sends nothing about where you are. If you leave an emoji, your city and country are looked up from your IP address by get.geojs.io, or by ipapi.co if that fails. The emoji, the place, and the time are then stored and shown publicly on the wall.</p>
+          <p>Your browser also keeps a random ID, so the wall knows which emoji is yours. The wall only shows a scrambled form of it.</p>
+          <h2>reads and likes<span class="dot">.</span></h2>
+          <p>The blog counts reads, likes, and the other reactions on a post. The totals are stored in a database I run on Supabase. The same database keeps a scrambled form of the private id in your browser, so one browser adds a given read or reaction only once. A preview of the blog does not change the counts. To slow down abuse, the server also keeps a scrambled form of the requesting address for a short time and then drops it.</p>
+          <h2>comments<span class="dot">.</span></h2>
+          <p>The first time your browser comments, the server gives it one random name and keeps that name for this browser. The page cannot change it. A comment stores that name, the comment, the post, and the time. A reply also stores which comment it answers. I read each comment before it is shown on the post, and I can delete one. Reactions on a comment are stored as counts.</p>
+          <h2>kept in your browser<span class="dot">.</span></h2>
+          <p>Your browser remembers a few things so the pages work better: light or dark, reading mode, the posts you have read or reacted to, a private id used to keep your comment name, and which comments you have reacted to, and links to covers and bird photos it has already looked up. Clearing this site's data removes them.</p>
+          <h2>other services<span class="dot">.</span></h2>
+          <p>Song covers come from Apple, bird photos from Wikipedia, and the maths on the blog is drawn with a script from jsDelivr. Your browser contacts them directly, so they see your IP address as any website does.</p>
+          <h2>bug reports<span class="dot">.</span></h2>
+          <p>A report sent from the bugs page is stored in the same database: the site, the page address, what you wrote, and your email if you left one. It is not shown on the site. I can delete a report.</p>
+          <p>Supabase, which holds these counts, comments, and reports, sees the request the way any website host sees a visit.</p>
+          <h2>questions<span class="dot">.</span></h2>
+          <p>To ask about any of this, or to have a comment, a report, or an emoji taken off, write to <a class="interactable" data-type="email" href="mailto:ajm8982@gmail.com">ajm8982@gmail.com</a>.</p>
+          <p>Last updated 29 December 2026.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner container">
+      <div>
+        <p class="site-footer-name">ayman makroo<span class="dot">.</span></p>
+        <p class="site-footer-line font-mark">from kashmir, building in bangalore</p>
+      </div>
+      <nav class="site-footer-links" aria-label="footer">
+        <a class="interactable" data-type="link" href="/#projects">work</a>
+        <a class="interactable" data-type="link" href="/#writing">writing</a>
+        <a class="interactable" data-type="link" href="https://blog.aymn.me/">blog</a>
+        <a class="interactable" data-type="link" href="https://github.com/aym-n" target="_blank" rel="noopener noreferrer">github</a>
+        <a class="interactable" data-type="link" href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" target="_blank" rel="noopener noreferrer">linkedin</a>
+        <a class="interactable" data-type="link" href="/privacy/">privacy</a>
+        <a class="interactable" data-type="link" href="/bugs/">bugs</a>
+      </nav>
+      <p class="site-footer-meta font-mark">aymn.me · 2026</p>
+    </div>
+  </footer>
+  <script src="/main.min.js?v=apex8"></script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Private admin for comments, bug reports, counts, songs, birds, and the emoji wall.">
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="canonical" href="https://aymn.me/admin/">
+    <title>Admin | Ayman Makroo</title>
+    <link rel="preload" href="/Fonts/Basique.woff" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="/Fonts/MarkPro-Book.woff" as="font" type="font/woff" crossorigin>
+    <link rel="stylesheet" href="/styles.min.css?v=apex8">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+</head>
+<body class="project-page">
+  <nav class="site-menu" aria-label="main">
+    <div class="container">
+      <a class="interactable" data-type="link" href="/#projects">work</a>
+      <a class="interactable" data-type="link" href="/#writing">writing</a>
+      <a class="interactable" data-type="link" href="/#about">about</a>
+      <a class="interactable" data-type="link" href="https://blog.aymn.me/">blog</a>
+    </div>
+  </nav>
+  <div id="cursor"></div>
+  <div id="trailer" class="d-flex align-items-center justify-content-center">
+    <i id="trailer-icon"></i>
+  </div>
+  <main>
+    <header class="page-hero">
+      <div class="container">
+        <h1>admin<span class="dot">.</span></h1>
+        <p class="lead">Comments, bug reports, counts, what the phone heard, and the emoji wall.</p>
+      </div>
+    </header>
+    <div class="page-slab light">
+      <div class="container">
+        <div class="page-text">
+          <form class="bug-form" id="admin-form">
+            <label>key
+              <input name="key" type="password" autocomplete="current-password" required>
+            </label>
+            <button class="interactable" data-type="link" type="submit">open admin</button>
+          </form>
+          <p id="admin-status" class="bug-status" hidden></p>
+          <div id="admin-panel" hidden>
+            <div class="admin-tabs" role="tablist" aria-label="admin sections">
+              <button type="button" data-tab="waiting" aria-pressed="true">waiting</button>
+              <button type="button" data-tab="shown" aria-pressed="false">shown</button>
+              <button type="button" data-tab="bugs" aria-pressed="false">bugs</button>
+              <button type="button" data-tab="counts" aria-pressed="false">counts</button>
+              <button type="button" data-tab="songs" aria-pressed="false">songs</button>
+              <button type="button" data-tab="birds" aria-pressed="false">birds</button>
+              <button type="button" data-tab="wall" aria-pressed="false">emojis</button>
+              <button type="button" id="admin-out">sign out</button>
+            </div>
+            <label class="admin-room">room key, for songs, birds, and emojis
+              <input class="admin-filter" id="room-key" type="password" autocomplete="off">
+            </label>
+            <section data-panel="waiting">
+              <h2>waiting<span class="dot">.</span></h2>
+              <ul class="inbox-list" id="waiting-list"></ul>
+            </section>
+            <section data-panel="shown" hidden>
+              <h2>shown<span class="dot">.</span></h2>
+              <ul class="inbox-list" id="shown-list"></ul>
+            </section>
+            <section data-panel="bugs" hidden>
+              <h2>bug reports<span class="dot">.</span></h2>
+              <ul class="inbox-list" id="bug-list"></ul>
+            </section>
+            <section data-panel="counts" hidden>
+              <h2>counts<span class="dot">.</span></h2>
+              <table class="admin-counts">
+                <thead><tr><th>post</th><th>reads</th><th>likes</th><th>insightful</th><th>funny</th></tr></thead>
+                <tbody id="count-list"></tbody>
+              </table>
+            </section>
+            <section data-panel="songs" hidden>
+              <h2>songs<span class="dot">.</span></h2>
+              <input class="admin-filter" id="song-filter" type="search" placeholder="find a song" autocomplete="off">
+              <ul class="inbox-list" id="song-list"></ul>
+              <button class="admin-more" type="button" id="song-more" hidden>show more</button>
+            </section>
+            <section data-panel="birds" hidden>
+              <h2>birds<span class="dot">.</span></h2>
+              <input class="admin-filter" id="bird-filter" type="search" placeholder="find a bird" autocomplete="off">
+              <ul class="inbox-list" id="bird-list"></ul>
+              <button class="admin-more" type="button" id="bird-more" hidden>show more</button>
+            </section>
+            <section data-panel="wall" hidden>
+              <h2>emojis<span class="dot">.</span></h2>
+              <ul class="inbox-list" id="wall-list"></ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var API = "https://bwsdqijmuicwsinlfpjh.supabase.co/functions/v1/site";
+      var ROOM = "https://room.aymn-me.workers.dev";
+      var PAGE = 40;
+      var form = document.getElementById("admin-form");
+      var status = document.getElementById("admin-status");
+      var panel = document.getElementById("admin-panel");
+      var roomKeyInput = document.getElementById("room-key");
+      var key = "";
+      var roomKey = "";
+      var songs = [];
+      var birds = [];
+      var songShown = PAGE;
+      var birdShown = PAGE;
+      try { key = localStorage.getItem("site-admin") || ""; } catch (e) {}
+      try { roomKey = localStorage.getItem("roomKey") || ""; } catch (e) {}
+      if (key) form.elements.key.value = key;
+      roomKeyInput.value = roomKey;
+
+      function say(text) { status.hidden = !text; status.textContent = text || ""; }
+      function when(value) {
+        return new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      }
+      function empty(list, text) {
+        if (list.children.length) return;
+        var item = document.createElement("li");
+        item.className = "admin-empty";
+        item.textContent = text;
+        list.appendChild(item);
+      }
+      function action(label, run) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", function () {
+          button.disabled = true;
+          run().then(load).catch(function (error) {
+            button.disabled = false;
+            if (error && error.message === "") return;
+            say(error && error.message ? error.message : "That did not work.");
+          });
+        });
+        return button;
+      }
+      function send(path, method) {
+        return fetch(API + path, { method: method, headers: { Authorization: "Bearer " + key } })
+          .then(function (response) { if (!response.ok) throw new Error(); });
+      }
+      function roomSend(body) {
+        roomKey = roomKeyInput.value.trim();
+        if (!roomKey) return Promise.reject(new Error("Enter the room key first."));
+        try { localStorage.setItem("roomKey", roomKey); } catch (e) {}
+        return fetch(ROOM, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + roomKey },
+          body: JSON.stringify(body)
+        }).then(function (response) {
+          if (response.status === 403) throw new Error("That room key is wrong.");
+          if (!response.ok) throw new Error("The room did not change that.");
+        });
+      }
+      function commentRow(comment) {
+        var item = document.createElement("li");
+        var meta = document.createElement("small");
+        meta.textContent = comment.post_id + " · " + comment.name + (comment.parent_id ? " · reply" : "") + " · " + when(comment.created_at);
+        var body = document.createElement("p");
+        body.textContent = comment.body;
+        item.appendChild(meta);
+        item.appendChild(body);
+        if (!comment.approved) item.appendChild(action("approve", function () { return send("/comments/" + comment.id + "/approve", "POST"); }));
+        else item.appendChild(action("hide", function () { return send("/comments/" + comment.id + "/hide", "POST"); }));
+        item.appendChild(action("delete", function () { return send("/comments/" + comment.id, "DELETE"); }));
+        return item;
+      }
+      function showTab(name) {
+        document.querySelectorAll("[data-tab]").forEach(function (button) {
+          button.setAttribute("aria-pressed", button.dataset.tab === name ? "true" : "false");
+        });
+        document.querySelectorAll("[data-panel]").forEach(function (section) {
+          section.hidden = section.dataset.panel !== name;
+        });
+      }
+      function drawSongs() {
+        var list = document.getElementById("song-list");
+        var more = document.getElementById("song-more");
+        var needle = document.getElementById("song-filter").value.trim().toLowerCase();
+        var rows = songs.filter(function (song) {
+          return !needle || (song.title + " " + song.artist).toLowerCase().indexOf(needle) !== -1;
+        });
+        list.replaceChildren();
+        rows.slice(0, songShown).forEach(function (song) {
+          var item = document.createElement("li");
+          var meta = document.createElement("small");
+          meta.textContent = when(song.at);
+          var body = document.createElement("p");
+          body.textContent = song.title + " · " + song.artist;
+          item.appendChild(meta);
+          item.appendChild(body);
+          item.appendChild(action("delete", function () {
+            if (!confirm("Remove " + song.title + "?")) return Promise.reject(new Error(""));
+            return roomSend({ type: "remove", at: song.at });
+          }));
+          list.appendChild(item);
+        });
+        empty(list, needle ? "No song matches." : "No songs yet.");
+        more.hidden = rows.length <= songShown;
+      }
+      function drawBirds() {
+        var list = document.getElementById("bird-list");
+        var more = document.getElementById("bird-more");
+        var needle = document.getElementById("bird-filter").value.trim().toLowerCase();
+        var rows = birds.filter(function (bird) {
+          return !needle || bird.name.toLowerCase().indexOf(needle) !== -1;
+        });
+        list.replaceChildren();
+        rows.slice(0, birdShown).forEach(function (bird) {
+          var item = document.createElement("li");
+          var meta = document.createElement("small");
+          meta.textContent = when(bird.at);
+          var body = document.createElement("p");
+          body.textContent = bird.name;
+          item.appendChild(meta);
+          item.appendChild(body);
+          item.appendChild(action("delete", function () {
+            if (!confirm("Remove this hearing of " + bird.name + "?")) return Promise.reject(new Error(""));
+            return roomSend({ type: "remove-bird", at: bird.at });
+          }));
+          item.appendChild(action("delete every " + bird.name, function () {
+            if (!confirm("Remove every hearing of " + bird.name + "?")) return Promise.reject(new Error(""));
+            return roomSend({ type: "remove-bird", name: bird.name, all: true });
+          }));
+          list.appendChild(item);
+        });
+        empty(list, needle ? "No bird matches." : "No birds yet.");
+        more.hidden = rows.length <= birdShown;
+      }
+      function loadRoom() {
+        return Promise.all([
+          fetch(ROOM, { cache: "no-store" }).then(function (response) { return response.json(); }),
+          fetch(ROOM + "/wall", { cache: "no-store" }).then(function (response) { return response.json(); })
+        ]).then(function (pair) {
+          var log = Array.isArray(pair[0]) ? pair[0] : [];
+          songs = log.filter(function (entry) { return entry.type === "song"; }).reverse();
+          birds = log.filter(function (entry) { return entry.type === "bird"; }).reverse();
+          drawSongs();
+          drawBirds();
+          var wall = document.getElementById("wall-list");
+          var tiles = pair[1] && Array.isArray(pair[1].tiles) ? pair[1].tiles.slice().reverse() : [];
+          wall.replaceChildren();
+          tiles.forEach(function (tile) {
+            var item = document.createElement("li");
+            var emoji = document.createElement("p");
+            emoji.className = "admin-emoji";
+            emoji.textContent = tile.emoji;
+            var meta = document.createElement("small");
+            meta.textContent = (tile.place || "somewhere") + " · " + when(tile.at);
+            item.appendChild(emoji);
+            item.appendChild(meta);
+            item.appendChild(action("delete", function () {
+              if (!confirm("Remove this emoji?")) return Promise.reject(new Error(""));
+              return roomSend({ type: "remove-tile", id: tile.id });
+            }));
+            wall.appendChild(item);
+          });
+          empty(wall, "The wall is empty.");
+        });
+      }
+      function load() {
+        say("Loading.");
+        fetch(API + "/inbox", { headers: { Authorization: "Bearer " + key } })
+          .then(function (response) { if (!response.ok) throw new Error(); return response.json(); })
+          .then(function (data) {
+            var waiting = document.getElementById("waiting-list");
+            var shown = document.getElementById("shown-list");
+            var bugs = document.getElementById("bug-list");
+            var counts = document.getElementById("count-list");
+            waiting.replaceChildren();
+            shown.replaceChildren();
+            bugs.replaceChildren();
+            counts.replaceChildren();
+            data.comments.forEach(function (comment) {
+              (comment.approved ? shown : waiting).appendChild(commentRow(comment));
+            });
+            data.bugs.forEach(function (bug) {
+              var item = document.createElement("li");
+              var meta = document.createElement("small");
+              meta.textContent = bug.site + (bug.page ? " · " + bug.page : "") + " · " + (bug.email || "no email") + " · " + when(bug.created_at);
+              var body = document.createElement("p");
+              body.textContent = bug.body;
+              item.appendChild(meta);
+              item.appendChild(body);
+              item.appendChild(action("delete", function () { return send("/bugs/" + bug.id, "DELETE"); }));
+              bugs.appendChild(item);
+            });
+            (data.counts || []).forEach(function (row) {
+              var tr = document.createElement("tr");
+              [row.id, row.reads, row.likes, row.insightful, row.funny].forEach(function (value) {
+                var td = document.createElement("td");
+                td.textContent = value;
+                tr.appendChild(td);
+              });
+              counts.appendChild(tr);
+            });
+            empty(waiting, "Nothing waiting.");
+            empty(shown, "No comments are shown yet.");
+            empty(bugs, "No bug reports.");
+            form.hidden = true;
+            panel.hidden = false;
+            say("");
+            return loadRoom();
+          })
+          .catch(function () {
+            panel.hidden = true;
+            form.hidden = false;
+            say("That key did not open admin.");
+          });
+      }
+      document.querySelectorAll("[data-tab]").forEach(function (button) {
+        button.addEventListener("click", function () { showTab(button.dataset.tab); });
+      });
+      document.getElementById("song-filter").addEventListener("input", function () { songShown = PAGE; drawSongs(); });
+      document.getElementById("bird-filter").addEventListener("input", function () { birdShown = PAGE; drawBirds(); });
+      document.getElementById("song-more").addEventListener("click", function () { songShown += PAGE; drawSongs(); });
+      document.getElementById("bird-more").addEventListener("click", function () { birdShown += PAGE; drawBirds(); });
+      roomKeyInput.addEventListener("change", function () {
+        roomKey = roomKeyInput.value.trim();
+        try {
+          if (roomKey) localStorage.setItem("roomKey", roomKey);
+          else localStorage.removeItem("roomKey");
+        } catch (e) {}
+      });
+      document.getElementById("admin-out").addEventListener("click", function () {
+        key = "";
+        try { localStorage.removeItem("site-admin"); } catch (e) {}
+        form.reset();
+        form.hidden = false;
+        panel.hidden = true;
+        say("");
+      });
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        key = form.elements.key.value.trim();
+        try { localStorage.setItem("site-admin", key); } catch (e) {}
+        load();
+      });
+      if (key) load();
+    })();
+  </script>
+  <script src="/main.min.js?v=apex8"></script>
+</body>
+</html>

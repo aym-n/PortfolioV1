@@ -21,20 +21,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>heard around me | Ayman Makroo</title>
 <meta name="description" content="Songs playing in my room and birds singing outside it, as heard by a phone on my desk.">
-<link rel="canonical" href="https://cv.aymn.me/room/">
+<link rel="canonical" href="https://aymn.me/room/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ayman Makroo">
 <meta property="og:title" content="heard around me | Ayman Makroo">
 <meta property="og:description" content="Songs playing in my room and birds singing outside it, as heard by a phone on my desk.">
-<meta property="og:url" content="https://cv.aymn.me/room/">
-<meta property="og:image" content="https://cv.aymn.me/og.png">
+<meta property="og:url" content="https://aymn.me/room/">
+<meta property="og:image" content="https://aymn.me/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@AymanMakroo">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <style>
 @font-face { font-family: 'Basique Pro'; src: url('../Fonts/Basique.woff') format('woff'); font-display: swap; }
 @font-face { font-family: 'Mark Pro'; src: url('../Fonts/MarkPro-Book.woff') format('woff'); font-display: swap; }
-:root { --bg: #120e0c; --primary: #4d6fe0; --secondary: #a9bdf5; --ink: #2f4aa8; --muted: #8f8780; --line: #2a2420; --card: #1a1512; }
+:root { --bg: #120e0c; --primary: #4d6fe0; --secondary: #a9bdf5; --ink: #2f4aa8; --muted: #a59d96; --line: #2a2420; --card: #1a1512; }
 * { box-sizing: border-box; }
 html { background: var(--bg); }
 body {
@@ -49,38 +49,46 @@ body {
 }
 a { color: var(--secondary); text-decoration: none; }
 a:hover { color: #fff; }
-main { max-width: 68rem; margin: 0 auto; padding: 5rem 1.5rem 3rem; }
+main { max-width: 1140px; margin: 0 auto; padding: 7.4rem 1.25rem 3rem; }
+/* the menu at the top of every page */
+.site-menu { position: absolute; top: 1.6rem; left: 0; right: 0; }
+.site-menu div { display: flex; gap: .4rem 2rem; max-width: 1140px; margin: 0 auto; padding: 0 1.25rem; }
+.site-menu a { padding: .5rem 0; color: #f6efe8; font-size: 1.05rem;
+  background: linear-gradient(var(--primary), var(--primary)) 0 calc(100% - .3rem) / 0 2px no-repeat; transition: background-size .28s ease; }
+.site-menu a:hover, .site-menu a:focus-visible { background-size: 100% 2px; }
 .hello { font-size: 1.2rem; margin: 0; color: #fff; }
 h1 { font: 400 clamp(3.2rem, 8vw, 5.5rem)/1.02 'Basique Pro', sans-serif; letter-spacing: -.02em; word-spacing: .12em; margin: .2rem 0 1rem; }
 .dot { color: var(--primary); }
 .lead { font-size: 1.15rem; max-width: 40rem; color: #d9d3ce; margin: 0 0 2.5rem; }
 h2 { font: 400 1.7rem/1.2 'Basique Pro', sans-serif; letter-spacing: -.012em; margin: 0 0 1.2rem; }
-.label { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--secondary); margin: 0 0 .6rem; }
+.label { font-size: .88rem; letter-spacing: .1em; text-transform: uppercase; color: var(--secondary); margin: 0 0 .6rem; }
 .muted { color: var(--muted); }
 
 .room .note { font-size: .92rem; color: var(--muted); margin-top: 3rem; }
-.room .back { display: inline-block; margin-bottom: 2.5rem; font-size: .95rem; }
 a.song { color: inherit; }
 a.song:hover .t { text-decoration: underline; text-underline-offset: .18em; }
 /* the site's footer, as on the homepage */
 .site-footer { margin-top: 3rem; background: #120f0d; color: #f6efe8; border-top: 3px solid var(--primary); }
 .site-footer-inner { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 1.2rem 2rem; align-items: end;
-  max-width: 68rem; margin: 0 auto; padding: 2.8rem 1.5rem 3rem; }
+  max-width: 1140px; margin: 0 auto; padding: 2.8rem 1.25rem 3rem; }
 .site-footer p { margin: 0; }
 .site-footer-name { padding: .15rem .55rem .2rem 0; font: 400 2rem/1.08 'Basique Pro', sans-serif; letter-spacing: -.02em; word-spacing: .12em; }
 .site-footer-line, .site-footer-meta { margin-top: .7rem !important; color: #cbb8ad; }
 .site-footer-links { display: flex; flex-wrap: wrap; gap: .7rem 1.1rem; }
-.site-footer-links a { color: #f6efe8; }
+.site-footer-links a { padding: .4rem 0; color: #f6efe8; }
 .site-footer-links a:hover { color: var(--secondary); }
 @media (max-width: 52rem) { .site-footer-inner { grid-template-columns: 1fr; align-items: start; } }
 
 /* live: what is on right now */
-#live { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); margin-bottom: 3rem; }
-#live:empty { display: none; }
+#live { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); margin-bottom: 3rem; }
+.now { min-height: 9.1rem; }
+/* holds the lists' place until the log arrives, so nothing jumps */
+.wait { min-height: 44rem; }
 .now { display: flex; gap: 1.2rem; align-items: center; padding: 1.2rem; border-radius: 1.2rem;
   background: rgba(77, 111, 224, .1); border: 1px solid rgba(169, 189, 245, .22); backdrop-filter: blur(6px); }
 .now img, .now .ph { width: 6.5rem; height: 6.5rem; border-radius: .8rem; object-fit: cover; flex: none; background: var(--card); }
-.now .t { font: 400 1.45rem/1.2 'Basique Pro', sans-serif; margin: .1rem 0; }
+.now .t { font: 400 1.45rem/1.2 'Basique Pro', sans-serif; margin: .1rem 0; color: #fff; }
+@media (max-width: 30rem) { .now { gap: 1rem; padding: 1rem; } .now .label { font-size: .8rem; letter-spacing: .04em; } }
 .eq { display: inline-flex; gap: 3px; align-items: flex-end; height: .8rem; margin-right: .45rem; vertical-align: -1px; }
 .eq i { width: 3px; background: var(--secondary); border-radius: 2px; animation: eq 1s ease-in-out infinite; }
 .eq i:nth-child(2) { animation-delay: -.35s; } .eq i:nth-child(3) { animation-delay: -.7s; } .eq i:nth-child(4) { animation-delay: -.2s; }
@@ -97,7 +105,7 @@ a.song:hover .t { text-decoration: underline; text-underline-offset: .18em; }
 @media (max-width: 52rem) { .room .cols { grid-template-columns: 1fr; } }
 
 /* songs */
-.room .day { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 1.6rem 0 .5rem; }
+.room .day { font-size: .88rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1.6rem 0 .5rem; }
 .room .day:first-child { margin-top: 0; }
 .song { display: flex; gap: .9rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line); }
 .song img, .song .ph { width: 3rem; height: 3rem; border-radius: .45rem; object-fit: cover; flex: none; background: var(--card); }
@@ -106,22 +114,22 @@ a.song:hover .t { text-decoration: underline; text-underline-offset: .18em; }
 .song time { margin-left: auto; font-size: .85rem; color: var(--muted); white-space: nowrap; padding-left: .8rem; }
 
 /* birds */
-.pill { display: inline-block; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; padding: .1rem .5rem;
+.pill { display: inline-block; font-size: .8rem; letter-spacing: .04em; padding: .05rem .55rem;
   border-radius: 1rem; margin-left: .45rem; vertical-align: 1px; border: 1px solid currentColor; line-height: 1.5; }
-.common { color: #8f8780; } .uncommon { color: var(--secondary); } .rare { color: #f5b942; } .very-rare { color: #ff6b6b; }
+.common { color: #a59d96; } .uncommon { color: var(--secondary); } .rare { color: #f5b942; } .very-rare { color: #ff6b6b; }
 
 button.more { font: inherit; color: var(--secondary); background: none; border: 1px solid rgba(169, 189, 245, .3);
   border-radius: 2rem; padding: .45rem 1.2rem; margin-top: 1.2rem; cursor: pointer; }
 button.more:hover { color: #fff; border-color: #fff; }
 /* sort and filter chips above each list */
 .tools { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.1rem; }
-.tools button { font: .82rem 'Mark Pro', sans-serif; color: var(--muted); background: none; border: 1px solid var(--line);
-  border-radius: 2rem; padding: .25rem .8rem; cursor: pointer; }
+.tools button { font: .92rem 'Mark Pro', sans-serif; color: var(--muted); background: none; border: 1px solid var(--line);
+  border-radius: 2rem; padding: .4rem .9rem; cursor: pointer; }
 .tools button:hover { color: #fff; border-color: rgba(169, 189, 245, .4); }
 .tools button.on { color: #fff; border-color: var(--secondary); background: rgba(77, 111, 224, .18); }
 .tools .gap { width: .6rem; }
 /* rarity filters wear their rarity's colour */
-.tools [data-k=birdRarity] button[data-v=common] { color: #8f8780; }
+.tools [data-k=birdRarity] button[data-v=common] { color: #a59d96; }
 .tools [data-k=birdRarity] button[data-v=uncommon] { color: var(--secondary); }
 .tools [data-k=birdRarity] button[data-v=rare] { color: #f5b942; }
 .tools [data-k=birdRarity] button[data-v="very rare"] { color: #ff6b6b; }
@@ -138,29 +146,39 @@ body.editing #songs a.song:hover { background: rgba(255, 82, 82, .12); text-deco
 </style>
 </head>
 <body>
+<nav class="site-menu" aria-label="main"><div>
+  <a href="../#projects">work</a>
+  <a href="../#writing">writing</a>
+  <a href="../#about">about</a>
+  <a href="https://blog.aymn.me/">blog</a>
+</div></nav>
 <main class="room">
-  <a class="back" href="../">← back</a>
   <p class="hello">listening from my desk 🎧</p>
   <h1>heard around me<span class="dot">.</span></h1>
   <p class="lead">A phone on my desk listens to the room. It names the songs that play in here and the birds
     singing outside the window, and every one of them lands on this page.</p>
 
   <p id="editbar" hidden>edit mode: click a song to remove it. <button type="button">done</button></p>
-  <section id="live"></section>
-  <section id="stats"></section>
+  <section id="live" aria-label="latest"><div class="now"><div class="ph"></div></div><div class="now"><div class="ph"></div></div></section>
+  <section id="stats" aria-label="totals">
+    <div><span class="muted">songs heard</span><b>–</b></div>
+    <div><span class="muted">kinds of birds</span><b>–</b></div>
+    <div class="small"><span class="muted">played most</span><b>–</b></div>
+    <div class="small"><span class="muted">heard most</span><b>–</b></div>
+  </section>
 
   <div class="cols">
     <section>
       <p class="label">in the room</p>
       <h2>Songs</h2>
-      <div class="tools" data-k="songSort"><button class="on" data-v="time">latest</button><button data-v="az">a–z</button></div>
-      <div id="songs"><p class="empty">Listening…</p></div>
+      <div class="tools" data-k="songSort"><button type="button" class="on" data-v="time">latest</button><button type="button" data-v="az">a–z</button></div>
+      <div id="songs"><p class="empty wait">Listening…</p></div>
     </section>
     <section>
       <p class="label">outside the window</p>
       <h2>Birds</h2>
-      <div class="tools"><span data-k="birdSort" style="display:contents"><button class="on" data-v="time">latest</button><button data-v="az">a–z</button></span><span class="gap"></span><span data-k="birdRarity" style="display:contents"><button class="on" data-v="">all</button><button data-v="common">common</button><button data-v="uncommon">uncommon</button><button data-v="rare">rare</button><button data-v="very rare">very rare</button></span></div>
-      <div id="birds"><p class="empty">Listening…</p></div>
+      <div class="tools"><span data-k="birdSort" style="display:contents"><button type="button" class="on" data-v="time">latest</button><button type="button" data-v="az">a–z</button></span><span class="gap"></span><span data-k="birdRarity" style="display:contents"><button type="button" class="on" data-v="">all</button><button type="button" data-v="common">common</button><button type="button" data-v="uncommon">uncommon</button><button type="button" data-v="rare">rare</button><button type="button" data-v="very rare">very rare</button></span></div>
+      <div id="birds"><p class="empty wait">Listening…</p></div>
     </section>
   </div>
 
@@ -175,9 +193,11 @@ body.editing #songs a.song:hover { background: rgba(255, 82, 82, .12); text-deco
       <nav class="site-footer-links" aria-label="footer">
         <a href="../#projects">work</a>
         <a href="../#writing">writing</a>
-        <a href="https://aymn.me/" target="_blank" rel="noopener noreferrer">blog</a>
+        <a href="https://blog.aymn.me/">blog</a>
         <a href="https://github.com/aym-n" target="_blank" rel="noopener noreferrer">github</a>
         <a href="https://www.linkedin.com/in/ayman-makroo-2672a8256/" target="_blank" rel="noopener noreferrer">linkedin</a>
+        <a href="../privacy/">privacy</a>
+        <a href="../bugs/">bugs</a>
       </nav>
       <p class="site-footer-meta font-mark">aymn.me · 2026</p>
     </div>
@@ -219,13 +239,18 @@ const cover = s => pic('s:' + s.title + '|' + s.artist,
 const page = n => ({'Gray-headed Swamphen': 'Grey-headed_swamphen', 'Whimbrel': 'Eurasian_whimbrel'})[n] || n.replace(/ /g, '_');
 const photo = name => pic('b:' + name, `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(page(name))}`,
   j => j.thumbnail?.source);
-// Images fill in after the list is drawn: <img data-pic="..."> gets its src once the lookup returns.
+// Lists show 3rem pictures and the cards at the top 6.5rem, so ask for those sizes.
+const sized = (src, big) => String(src)
+  .replace(/\/\d+x\d+(bb|cc)/, big ? '/300x300$1' : '/100x100$1')
+  .replace(/\/\d+px-/, big ? '/250px-' : '/120px-');
+const picture = (src, big) => `<img src="${esc(sized(src, big))}" alt="" width="${big ? 104 : 48}" height="${big ? 104 : 48}"${big ? '' : ' loading="lazy"'}>`;
+// Images fill in after the list is drawn: each placeholder is swapped once the lookup returns.
 function fillPics(root) {
   root.querySelectorAll('[data-song]').forEach(async el => {
-    const src = await cover(JSON.parse(el.dataset.song)); if (src) el.outerHTML = `<img src="${esc(src)}" alt="" loading="lazy">`;
+    const src = await cover(JSON.parse(el.dataset.song)); if (src) el.outerHTML = picture(src, el.closest('.now'));
   });
   root.querySelectorAll('[data-bird]').forEach(async el => {
-    const src = await photo(el.dataset.bird); if (src) el.outerHTML = `<img src="${esc(src)}" alt="" loading="lazy">`;
+    const src = await photo(el.dataset.bird); if (src) el.outerHTML = picture(src, el.closest('.now'));
   });
 }
 // The song on Apple Music (iTunes search, shared with the homepage's cache): its link, its cover, and whether it is explicit.
@@ -250,7 +275,7 @@ function blurExplicit(root) {
   root.querySelectorAll('[data-tune]').forEach(async el => {
     const t = await tune(JSON.parse(el.dataset.tune));
     const img = el.querySelector('img');
-    if (img && t?.art) img.src = t.art;  // Apple Music's cover: a clean version's is often a different picture
+    if (img && t?.art) img.src = sized(t.art, el.matches('.now'));  // Apple Music's cover: a clean version's is often a different picture
     if (t?.explicit) img?.classList.add('explicit');
     if (t?.url && el.matches('a') && el.href.includes('/search?')) el.href = t.url;
   });
@@ -263,16 +288,18 @@ const view = {songSort: 'time', birdSort: 'time', birdRarity: ''};
 document.querySelectorAll('[data-k]').forEach(group => group.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   view[group.dataset.k] = b.dataset.v;
+  if (group.dataset.k === 'songSort') shown = FIRST; else shownBirdCount = FIRST;
   group.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   draw(window.log);
 }));
 // The cover the ticker showed (sent by the phone); older entries without one fall back to an iTunes search.
-const songPh = s => s.art || s.cover ? `<img src="${esc(s.art ? API + s.art : s.cover)}" alt="" loading="lazy">`
+const songPh = (s, big) => s.art || s.cover || pics['s:' + s.title + '|' + s.artist] ? picture(s.art ? API + s.art : s.cover || pics['s:' + s.title + '|' + s.artist], big)
   : `<div class="ph" data-song="${esc(JSON.stringify({title: s.title, artist: s.artist}))}"></div>`;
-const birdPh = n => `<div class="ph" data-bird="${esc(n)}"></div>`;
+const birdPh = (n, big) => pics['b:' + n] ? picture(pics['b:' + n], big) : `<div class="ph" data-bird="${esc(n)}"></div>`;
 const eq = '<span class="eq"><i></i><i></i><i></i><i></i></span>';
 
-let shown = 40;
+const FIRST = 10, MORE = 20;
+let shown = FIRST, shownBirdCount = FIRST;
 function draw(log) {
   const songs = log.filter(e => e.type === 'song').reverse(), heard = log.filter(e => e.type === 'bird');
   const now = Date.now();
@@ -292,10 +319,11 @@ function draw(log) {
   let live = '';
   // What the phone says is on right now (sent the moment a song starts or stops); the latest logged song until it has said.
   const p = window.playing, s = p?.at ? (p.title && now - p.at < 20 * 60e3 ? p : null) : (songs[0] && now - songs[0].at < LIVE_SONG_MS ? songs[0] : null);
-  if (s) live += `<div class="now"${tuneAttr(s)}>${songPh(s)}<div><p class="label">${eq}playing in my room</p>
-    <p class="t">${esc(s.title)}</p><p class="muted" style="margin:0">${esc(s.artist)}</p></div></div>`;
+  const lastSong = s || songs[0];
+  if (lastSong) live += `<div class="now"${tuneAttr(lastSong)}>${songPh(lastSong, true)}<div><p class="label">${s ? eq + 'playing in my room' : 'last played in my room'}</p>
+    <p class="t">${esc(lastSong.title)}</p><p class="muted" style="margin:0">${esc(lastSong.artist)}</p></div></div>`;
   const b = birds[0];
-  if (b && now - b.last < LIVE_BIRD_MS) live += `<a class="now" href="${wiki(b.name)}" target="_blank" rel="noopener">${birdPh(b.name)}<div><p class="label">${eq}singing outside</p>
+  if (b) live += `<a class="now" href="${wiki(b.name)}" target="_blank" rel="noopener">${birdPh(b.name, true)}<div><p class="label">${now - b.last < LIVE_BIRD_MS ? eq + 'singing outside' : 'last heard outside'}</p>
     <p class="t">${esc(b.name)}</p><p class="muted" style="margin:0">heard ${ago(b.last)}</p></div></a>`;
   document.getElementById('live').innerHTML = live;
 
@@ -313,16 +341,17 @@ function draw(log) {
     if (d !== lastDay) { html += `<p class="day">${d}</p>`; lastDay = d; }
     html += `<a class="song" href="${esc(music(s))}" target="_blank" rel="noopener" data-at="${s.at}"${tuneAttr(s)}>${songPh(s)}<div><p class="t">${esc(s.title)}</p><p class="a">${esc(s.artist)}</p></div><time>${az ? dayName(s.at) + ', ' + clock(s.at) : clock(s.at)}</time></a>`;
   }
-  if (songs.length > shown) html += '<button class="more" onclick="shown += 40; draw(window.log)">Show more</button>';
+  if (songs.length > shown) html += '<button type="button" class="more" onclick="shown += MORE; draw(window.log)">Show more</button>';
   document.getElementById('songs').innerHTML = html || '<p class="empty">Nothing yet. The room is quiet.</p>';
 
   const shownBirds = birds.filter(b => !view.birdRarity || rarity(b.likely) === view.birdRarity);
   if (view.birdSort === 'az') shownBirds.sort((a, b) => a.name.localeCompare(b.name));
-  document.getElementById('birds').innerHTML = shownBirds.map(b => {
+  document.getElementById('birds').innerHTML = shownBirds.slice(0, shownBirdCount).map(b => {
     const r = rarity(b.likely);
     return `<a class="song" href="${wiki(b.name)}" target="_blank" rel="noopener">${birdPh(b.name)}<div><p class="t">${esc(b.name)}${r ? `<span class="pill ${r.replace(' ', '-')}">${r}</span>` : ''}</p>
       <p class="a">heard ${b.n === 1 ? 'once' : b.n + ' times'}</p></div><time>${ago(b.last)}</time></a>`;
-  }).join('') || `<p class="empty">${birds.length ? 'None of that kind yet.' : 'No birds yet.'}</p>`;
+  }).join('') + (shownBirds.length > shownBirdCount ? '<button type="button" class="more" onclick="shownBirdCount += MORE; draw(window.log)">Show more</button>' : '')
+    || `<p class="empty">${birds.length ? 'None of that kind yet.' : 'No birds yet.'}</p>`;
 
   fillPics(document.body);
   blurExplicit(document.body);

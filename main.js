@@ -8,6 +8,10 @@ try {
   arrivingFromWipe = sessionStorage.getItem("page-wipe") === "1";
   if (arrivingFromWipe) sessionStorage.removeItem("page-wipe");
 } catch (e) {}
+// The blog has the same page wipe: coming from it, finish the wipe and skip the intro.
+const BLOG = "https://blog.aymn.me";
+const navigation = performance.getEntriesByType("navigation")[0];
+if (document.referrer.startsWith(BLOG + "/") && navigation && navigation.type === "navigate") arrivingFromWipe = true;
 
 if (arrivingFromWipe && LoaderText) {
   const loader = document.querySelector(".loader");
@@ -265,6 +269,7 @@ if (kashmir) {
 
 const cursor = document.getElementById("cursor");
 const trailer = document.getElementById("trailer");
+const emojiHint = (window.matchMedia("(hover: none)").matches ? "tap" : "hover") + " an emoji to see its name.";
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 const cursorEnabled = () => finePointer.matches;
 let pointerX = window.innerWidth / 2;
@@ -418,7 +423,7 @@ const markExternalLinks = (root = document) => {
     }
 
     if (url.protocol !== "http:" && url.protocol !== "https:") return;
-    if (url.origin === location.origin) return;
+    if (url.origin === location.origin || url.origin === BLOG) return;
 
     link.target = "_blank";
     const rel = new Set((link.getAttribute("rel") || "").split(/\s+/).filter(Boolean));
@@ -432,14 +437,14 @@ const loadLatestPosts = async () => {
   const list = document.getElementById("writing-list");
   if (!list) return;
   try {
-    const response = await fetch("https://aymn.me/feed.xml", { cache: "no-store" });
+    const response = await fetch("https://blog.aymn.me/feed.xml", { cache: "no-store" });
     if (!response.ok) return;
     const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
     const entries = [...xml.querySelectorAll("entry")].slice(0, 3);
     if (!entries.length) return;
     list.innerHTML = entries.map((entry) => {
       const title = entry.querySelector("title")?.textContent?.trim() || "untitled";
-      const href = entry.querySelector("link")?.getAttribute("href") || "https://aymn.me/";
+      const href = entry.querySelector("link")?.getAttribute("href") || "https://blog.aymn.me/";
       const tags = [...entry.querySelectorAll("category")]
         .map((category) => category.getAttribute("term"))
         .filter(Boolean)
@@ -453,6 +458,19 @@ const loadLatestPosts = async () => {
 
 markExternalLinks();
 loadLatestPosts();
+
+// The bottom bar steps aside while scrolling down and returns on the way up, and at both ends of the page.
+const utilBar = document.getElementById("util-bar");
+if (utilBar) {
+  let lastY = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) < 6) return;
+    const atEnd = window.innerHeight + y > document.documentElement.scrollHeight - 80;
+    utilBar.classList.toggle("is-tucked", y > lastY && y > 120 && !atEnd);
+    lastY = y;
+  }, { passive: true });
+}
 
 const wipe = document.createElement("div");
 wipe.className = "page-wipe";
@@ -522,8 +540,8 @@ window.addEventListener("pageshow", (event) => {
 });
 
 const isLocalPage = (url) => url.origin === location.origin;
-const opensProject = (url) => url.pathname.includes("/projects/");
-const returnsHome = (url) => /\/(?:index\.html)?$/.test(url.pathname) && location.pathname.includes("/projects/");
+const opensProject = (url) => /^\/(?:projects|privacy|bugs|admin)\//.test(url.pathname) && url.pathname !== location.pathname;
+const returnsHome = (url) => /^\/(?:index\.html)?$/.test(url.pathname) && document.body.classList.contains("project-page");
 
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[href]");
@@ -531,9 +549,9 @@ document.addEventListener("click", (event) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === "_blank") return;
   const url = new URL(link.href, location.href);
   const projectNav = isLocalPage(url) && (opensProject(url) || returnsHome(url));
-  if (!projectNav) return;
+  if (!projectNav && url.origin !== BLOG) return;
   event.preventDefault();
-  try { sessionStorage.setItem("page-wipe", "1"); } catch (e) {}
+  if (projectNav) try { sessionStorage.setItem("page-wipe", "1"); } catch (e) {}
   wipe.classList.remove("is-entering", "is-done", "is-leaving");
   void wipe.offsetWidth;
   wipe.classList.add("is-leaving");
@@ -814,7 +832,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
     if (pickerOpen) {
       renderCats();
       renderGrid();
-      setPreview(chosen ? emojiName(chosen) : "hover an emoji to see its name.");
+      setPreview(chosen ? emojiName(chosen) : emojiHint);
       wallSearch.focus();
     }
   };
@@ -976,7 +994,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   wallGrid.addEventListener("mouseover", previewFromEvent);
   wallGrid.addEventListener("focusin", previewFromEvent);
   wallGrid.addEventListener("mouseleave", () => {
-    setPreview(chosen ? emojiName(chosen) : "hover an emoji to see its name.");
+    setPreview(chosen ? emojiName(chosen) : emojiHint);
   });
 
   wallGrid.addEventListener("click", (event) => {
@@ -1085,7 +1103,7 @@ if (wallPicker && wallBoard && wallStatus && wallLeave && wallOpen && wallChosen
   }, 8000);
 }
 
-// Now playing in my room: shows the song the desk ticker heard in the last 5 minutes (cv.aymn.me/room has the rest).
+// Now playing in my room: shows the song the desk ticker heard in the last 5 minutes (aymn.me/room has the rest).
 // The card is fixed, so the merge reads its position fresh each time rather than tracking scroll.
 (function () {
   const card = document.getElementById("now-playing");
